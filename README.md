@@ -10,7 +10,7 @@ App chạy trên trình duyệt điện thoại (Chrome trên Android, Safari tr
 - Tên shop mặc định: **HARMANKARDON** (đổi được trong Cài đặt).
 - Mã vận đơn hiện to trên video. **Tên file video chính là mã vận đơn Shopee**, ví dụ `SPXVN064812345678.mp4`. Nếu quay lại cùng một đơn, file sau tự thêm đuôi `_2`, `_3`, nên không ghi đè file cũ. Mặc định app chỉ cho quay khi đã có mã (tắt được trong Cài đặt).
 - Tên shop/chủ shop in trên video.
-- **Quét mã seri loa**: sau khi đã có mã vận đơn, đưa tem S/N trên loa hoặc hộp vào giữa khung. Seri hiện ngay trên màn hình và trên video. Quét được nhiều seri cho một đơn; bấm ✕ trên thẻ seri để xoá seri quét nhầm. Nếu tem quá mờ không quét được, bấm nút **+ Seri** cạnh ô mã vận đơn để gõ tay. App dùng 2 bộ đọc mã: bộ có sẵn của Chrome và bộ zxing-cpp đi kèm. Bộ thứ nhất không đọc được thì app tự thử bộ thứ hai. Mã EAN/UPC của vỏ hộp (dãy 8, 12, 13 hoặc 14 số) được bỏ qua.
+- **Số seri sản phẩm:** dưới ô mã vận đơn luôn có ô **Nhập số seri**. Gõ dãy số in trên tem (VD `FC0005-0804994`) rồi bấm **Thêm** hoặc Enter, seri hiện ngay trên màn hình và trên video. Gõ trước hay sau khi quét phiếu đều được. Một đơn thêm được nhiều seri; bấm ✕ trên thẻ seri để xoá. App vẫn thử tự quét mã vạch seri, nhưng mã vạch trên tem loa rất dày, camera thường không đủ nét để đọc trong lúc quay, nên gõ tay là cách chắc chắn nhất.
 - Khung thông tin trên video gọn ở góc dưới trái, chiếm khoảng 1/4 khung hình: mã vận đơn, giờ, ngày, thứ, shop, seri, toạ độ, địa chỉ. Góc trên phải có chữ REC nhỏ.
 - **Chế độ chứng cứ (chống giả thời gian):**
   - **Giờ chuẩn từ máy chủ:** khi mở app và sau mỗi 5 phút, app đối chiếu giờ với máy chủ (sai số khoảng ±1 giây). Giờ in trên hình là giờ chuẩn, kể cả khi đồng hồ điện thoại bị chỉnh sai. Cạnh giờ có dấu **✓ giờ chuẩn**. Nếu chưa đối chiếu được (không có mạng), hình ghi rõ "giờ điện thoại". Mặc định app không cho quay hay chụp khi chưa có giờ chuẩn (tắt được trong Cài đặt).
@@ -126,7 +126,7 @@ Gửi video gốc (file trên Drive, không cắt, không chỉnh sửa) kèm c�
 
 **Không quét được mã:** vào **Cài đặt → Kiểm tra quét mã**, bật **Hiện mọi mã đọc được**, rồi đưa mã vào camera. Mã nào app đọc ra sẽ hiện thành thông báo, và trong Cài đặt có danh sách các mã đọc gần đây (mã vận đơn / seri / bỏ qua). Chụp màn hình phần này gửi người hỗ trợ.
 
-**Tem seri quá mờ:** bấm **+ Seri** cạnh ô mã vận đơn và gõ tay số seri.
+**Không quét được seri:** gõ số seri vào ô **Nhập số seri** rồi bấm **Thêm**.
 
 ## Lưu ý
 

@@ -1,5 +1,5 @@
 {
-  "version": "2.4",
+  "version": "2.5",
   "date": "2026-12-11",
-  "notes": "Thông báo định vị chỉ đúng chỗ cần mở: quyền Vị trí của trang app trong Chrome."
+  "notes": "Thêm ô nhập số seri luôn hiện dưới ô mã vận đơn: gõ số rồi bấm Thêm là seri hiện ngay lên màn hình và video."
 }
