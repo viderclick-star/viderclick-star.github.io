@@ -108,6 +108,13 @@ Gửi video gốc (file trên Drive, không cắt, không chỉnh sửa) kèm c�
 3. Mã xác thực trên hình khớp với dòng trong sổ.
 4. Trong video thấy rõ phiếu gửi hàng, và ngày đặt hàng in trên phiếu khớp với ngày quay.
 
+## Cập nhật phiên bản mới
+
+- App tự kiểm tra bản mới mỗi lần mở và sau mỗi 30 phút. Khi có bản mới, phía trên màn hình hiện thanh xanh **"Có phiên bản mới x.x"** kèm nội dung thay đổi. Bấm **Cập nhật** là app tải bản mới và tự mở lại.
+- Muốn tự kiểm tra: vào **Cài đặt → Phiên bản → Kiểm tra cập nhật**.
+- Video và ảnh chưa tải lên Drive vẫn được giữ nguyên khi cập nhật. Không cập nhật được khi đang quay hoặc đang tải lên.
+- Không cần cài lại file APK.
+
 ## Lưu ý
 
 - Trong lúc quay, đừng chuyển sang app khác hay tắt màn hình. App sẽ tự dừng và lưu video để tránh hỏng file.

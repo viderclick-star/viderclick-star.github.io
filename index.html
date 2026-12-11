@@ -45,6 +45,9 @@ button.chip{cursor:pointer}
 .btn .ic{width:20px;height:20px}.btn.sm .ic{width:16px;height:16px}
 .btn.ghost{background:#24262b;color:var(--ink)}.btn.sm{height:38px;padding:0 12px;font-size:14px;border-radius:10px}
 .warnbox{margin-top:16px;color:#fcd34d;font-size:13px;max-width:360px}
+#updBar{display:none;position:absolute;left:12px;right:12px;top:12px;background:#0c2a1a;border:1px solid #166534;border-radius:14px;padding:10px 12px;align-items:center;gap:10px;z-index:7}
+#updBar span{flex:1;font-size:14px;color:#bbf7d0}#updBar small{display:block;color:#86efac;font-size:12px}
+.verrow{display:flex;align-items:center;gap:10px;padding:10px 0}.verrow span{flex:1;font-size:14px}
 #loginBar{display:none;position:absolute;left:12px;right:12px;bottom:12px;background:#2a1d0a;border:1px solid #7c4a03;border-radius:14px;padding:10px 12px;align-items:center;gap:10px;z-index:4}
 #loginBar span{flex:1;font-size:14px;color:#fde68a}
 .serialrow{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:0 12px 10px;background:var(--panel)}
@@ -143,6 +146,7 @@ code{background:#24262b;padding:1px 5px;border-radius:5px;overflow-wrap:anywhere
     <div id="toast"></div>
     <div id="flashFx"></div>
     <button class="fbtn" id="btnTorch" type="button" aria-label="Đèn"><svg class="ic"><use href="#i-torch"/></svg></button>
+    <div id="updBar"><span><b id="updTxt">Có phiên bản mới</b><small id="updNotes"></small></span><button class="btn sm" id="btnUpdate" type="button">Cập nhật</button><button class="icon" id="btnUpdLater" type="button" aria-label="Để sau" style="width:34px;height:34px"><svg class="ic"><use href="#i-x"/></svg></button></div>
     <div id="loginBar"><span>Phiên Google Drive đã hết hạn – video đang chờ tải lên.</span><button class="btn sm" id="btnRelogin" type="button">Đăng nhập lại</button></div>
     <div id="cover">
       <div>
@@ -228,7 +232,10 @@ code{background:#24262b;padding:1px 5px;border-radius:5px;overflow-wrap:anywhere
           </ol>
         </details>
       </div>
-      <div class="grp" style="color:var(--mute);font-size:12px">Phiên bản 2.1 · Dữ liệu cài đặt chỉ lưu trên máy này.</div>
+      <div class="grp"><h3>Phiên bản</h3>
+        <div class="verrow"><span>Đang dùng: <b id="verNow"></b><br><small id="verState" style="color:var(--mute)"></small></span><button class="btn sm ghost" id="btnCheckUpd" type="button">Kiểm tra cập nhật</button></div>
+        <small style="color:var(--mute)">Dữ liệu cài đặt chỉ lưu trên máy này. Video chưa tải lên vẫn được giữ nguyên khi cập nhật.</small>
+      </div>
     </div>
   </div>
 </div>
@@ -1073,6 +1080,47 @@ $('btnUpAll').onclick = async () => {
 };
 document.querySelectorAll('.ovl').forEach(o => o.addEventListener('click', e => { if (e.target === o) o.classList.remove('on'); }));
 
+/* ---------------- Cập nhật phiên bản ---------------- */
+const APP_VERSION = '2.2';
+const verNum = v => String(v).split('.').map(n => parseInt(n, 10) || 0);
+function newer(a, b) { const x = verNum(a), y = verNum(b); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
+let latest = null, updDismissed = '';
+async function checkUpdate(manual) {
+  if (!/^https?:$/.test(location.protocol)) { if (manual) toast('Không kiểm tra được khi mở app từ file trên máy'); return; }
+  try {
+    const r = await fetch('version.json?t=' + Date.now(), {cache: 'no-store'});
+    if (!r.ok) throw new Error(r.status);
+    latest = await r.json();
+  } catch { if (manual) toast('Không kiểm tra được – kiểm tra mạng', 3000); $('verState').textContent = 'Chưa kiểm tra được (cần mạng)'; return; }
+  const has = latest && latest.version && newer(latest.version, APP_VERSION);
+  $('verState').textContent = has ? `Có bản mới ${latest.version}` : 'Đang dùng bản mới nhất';
+  if (has) {
+    $('updTxt').textContent = `Có phiên bản mới ${latest.version}`;
+    $('updNotes').textContent = String(latest.notes || '').slice(0, 160);
+    if (manual || updDismissed !== latest.version) $('updBar').style.display = 'flex';
+    if (manual) $('dlgSet').classList.remove('on');
+  } else if (manual) toast(`Đang dùng bản mới nhất (${APP_VERSION})`, 2600);
+}
+async function doUpdate() {
+  if (recording) { toast('Hãy dừng quay video trước khi cập nhật', 3000); return; }
+  if (uploading) { toast('Đang tải video lên Drive – cập nhật sau khi tải xong nhé', 3000); return; }
+  $('btnUpdate').disabled = true; $('btnUpdate').textContent = 'Đang cập nhật…';
+  try {
+    // Xoá bộ nhớ đệm cũ, tải lại các file của app từ máy chủ rồi mở lại app
+    if (window.caches) for (const k of await caches.keys()) await caches.delete(k);
+    const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration();
+    if (reg) { try { await reg.update(); } catch {} }
+    const files = ['./', 'index.html', 'sw.js', 'manifest.webmanifest', 'barcode-detector.js', 'zxing_reader.wasm'];
+    await Promise.all(files.map(f => fetch(f, {cache: 'reload'}).catch(() => {})));
+  } catch {}
+  location.replace(location.pathname + '?v=' + encodeURIComponent((latest && latest.version) || Date.now()));
+}
+$('btnUpdate').onclick = doUpdate;
+$('btnUpdLater').onclick = () => { $('updBar').style.display = 'none'; updDismissed = latest ? latest.version : ''; };
+$('btnCheckUpd').onclick = () => { $('verState').textContent = 'Đang kiểm tra…'; checkUpdate(true); };
+setInterval(() => checkUpdate(false), 30 * 60e3);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkUpdate(false); });
+
 /* ---------------- Màn hình cài đặt ---------------- */
 const F = {sShop: 'shop', sGps: 'gps', sAddr: 'addr', sAddrFixed: 'addrFixed', sAutoRec: 'autoRec', sAutoStop: 'autoStop', sReq: 'requireCode', sBeep: 'beep', sRegex: 'regex', sRes: 'res', sBitrate: 'bitrate', sMax: 'maxMin', sClient: 'clientId', sFolder: 'folder', sDay: 'dayFolder', sAutoUp: 'autoUp', sLocal: 'keepLocal', sSerialOn: 'serialOn', sSerialRe: 'serialRe', sSheet: 'sheetOn', sShare: 'shareLink', sReqSync: 'reqSync'};
 let clockTimer = null;
@@ -1136,6 +1184,7 @@ addEventListener('beforeunload', e => { if (recording || uploading) { e.preventD
   $('brandName').textContent = cfg.shop || 'Camera Đóng Hàng';
   if (!window.isSecureContext) $('secureWarn').hidden = false;
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  $('verNow').textContent = APP_VERSION; checkUpdate(false);
   const saved = await DB.all();
   items = (saved || []).sort((a, b) => b.created - a.created).map(i => ({...i, status: i.status === 'up' ? 'wait' : i.status}));
   renderList(); paintSheetBtn(); paintTime(); syncTime(false);

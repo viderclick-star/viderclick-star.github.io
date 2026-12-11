@@ -1,6 +1,5 @@
-const CACHE = 'cdh-v11';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png',
-  './barcode-detector.js', './zxing_reader.wasm'];
+const CACHE = 'cdh-v2.2';
+const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './barcode-detector.js', './zxing_reader.wasm'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(SHELL.map(u => c.add(u).catch(() => {})))));
   self.skipWaiting();
@@ -13,8 +12,11 @@ self.addEventListener('fetch', e => {
   if (r.method !== 'GET') return;
   const u = new URL(r.url);
   if (u.origin !== location.origin) return;
+  const offline = () => caches.match(r, {ignoreSearch: true}).then(m => m || (r.mode === 'navigate' ? caches.match('./index.html') : Response.error()));
+  // Yêu cầu có tham số (?t=, ?v=, ?sync=): luôn lấy từ máy chủ, không lưu vào bộ nhớ đệm
+  if (u.search) { e.respondWith(fetch(r).catch(offline)); return; }
   e.respondWith(fetch(r).then(res => {
     if (res.ok) { const cp = res.clone(); caches.open(CACHE).then(c => c.put(r, cp)); }
     return res;
-  }).catch(() => caches.match(r).then(m => m || (r.mode === 'navigate' ? caches.match('./index.html') : Response.error()))));
+  }).catch(offline));
 });
