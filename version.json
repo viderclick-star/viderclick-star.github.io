@@ -1,5 +1,5 @@
 {
-  "version": "2.7",
+  "version": "2.8",
   "date": "2026-12-11",
-  "notes": "Quét seri chỉ đọc dãy chữ số trên tem (VD FC0005-0804994), tự sửa ký tự nhận nhầm, thêm nút Chụp bằng máy ảnh."
+  "notes": "Video nét và mượt hơn: 1080p 8 Mbps mặc định (thêm mức 12 Mbps), giảm tải khi quay để giữ 30 khung hình/giây."
 }

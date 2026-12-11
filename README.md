@@ -89,15 +89,21 @@ Phiên đăng nhập Google kéo dài khoảng 1 giờ. Khi hết hạn, video v
 
 ## Chất lượng video & chuẩn khiếu nại Shopee
 
-Video được ghi bằng MP4 H.264 (mở được trên mọi máy). Trong Cài đặt có 3 mức chất lượng:
+Video được ghi bằng MP4 H.264 (mở được trên mọi máy), độ phân giải 1080p, 30 khung hình/giây. Trong Cài đặt có 3 mức chất lượng:
 
-| Mức | Độ phân giải | Dung lượng |
+| Mức | Bitrate | Dung lượng |
 |---|---|---|
-| Tiết kiệm | 1080p · 2,5 Mbps | ~19 MB/phút |
-| **Chuẩn khiếu nại (mặc định)** | 1080p · 4 Mbps | ~30 MB/phút |
-| Rất nét | 1080p · 6 Mbps | ~45 MB/phút |
+| Tiết kiệm | 4 Mbps | ~30 MB/phút |
+| **Nét cao (mặc định)** | 8 Mbps | ~60 MB/phút |
+| Rất nét | 12 Mbps | ~90 MB/phút |
 
-Camera tự lấy nét liên tục. Nếu điện thoại yếu bị giật hình, chuyển độ phân giải xuống 720p.
+Camera tự lấy nét, tự chỉnh sáng và cân bằng trắng liên tục. Trong lúc quay, app chỉ quét mã nhẹ (0,75 giây/lần) để điện thoại giữ đủ 30 khung hình/giây.
+
+**Để video rõ nét:**
+- Quay ở chỗ **đủ sáng**: chỗ tối, camera phải phơi sáng lâu nên hình bị nhoè. Có thể bật **Đèn** (nút tròn góc trên trái).
+- **Lau ống kính** camera sau trước khi quay.
+- **Cầm máy yên**, di chuyển chậm. Tốt nhất là đặt điện thoại trên giá đỡ, chiếu xuống bàn đóng hàng.
+- Để camera cách hàng khoảng 30–50 cm cho camera lấy nét kịp.
 
 Khi quay, để video đủ dùng làm bằng chứng khiếu nại:
 - Quay **liền mạch** từ lúc cầm hàng đến lúc dán xong phiếu. Không cắt, không chỉnh sửa (app không có chức năng cắt video).

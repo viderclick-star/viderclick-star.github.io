@@ -229,7 +229,7 @@ code{background:#24262b;padding:1px 5px;border-radius:5px;overflow-wrap:anywhere
 
       <div class="grp"><h3>Video</h3>
         <div class="row"><label>Độ phân giải</label><select id="sRes"><option value="720">720p</option><option value="1080">1080p (khuyên dùng)</option></select></div>
-        <div class="row"><label>Chất lượng</label><select id="sBitrate"><option value="2.5">Tiết kiệm · ~19 MB/phút</option><option value="4">Chuẩn khiếu nại · ~30 MB/phút</option><option value="6">Rất nét · ~45 MB/phút</option></select></div>
+        <div class="row"><label>Chất lượng</label><select id="sBitrate"><option value="4">Tiết kiệm · ~30 MB/phút</option><option value="8">Nét cao (khuyên dùng) · ~60 MB/phút</option><option value="12">Rất nét · ~90 MB/phút</option></select></div>
         <div class="row"><label>Tự dừng sau</label><select id="sMax"><option value="3">3 phút</option><option value="5">5 phút</option><option value="10">10 phút</option><option value="20">20 phút</option><option value="0">Không giới hạn</option></select></div>
       </div>
 
@@ -285,12 +285,14 @@ const KEY = 'cdh_settings_v1';
 const DEF = {shop:'HARMANKARDON', gps:true, addr:true, addrFixed:'', reqSync:true,
   autoRec:true, autoStop:true, requireCode:true, beep:true, regex:'^SPXVN\\d{10,13}[A-Z]?$',
   serialOn:true, serialRe:'^(?=.*\\d)[A-Z0-9-]{6,32}$',
-  res:'1080', bitrate:'4', maxMin:'10', clientId:'', folder:'Video Đóng Hàng', dayFolder:true, autoUp:true, keepLocal:false,
-  sheetOn:true, shareLink:false, ver:4};
+  res:'1080', bitrate:'8', maxMin:'10', clientId:'', folder:'Video Đóng Hàng', dayFolder:true, autoUp:true, keepLocal:false,
+  sheetOn:true, shareLink:false, ver:5};
 let cfg = {...DEF};
 try { Object.assign(cfg, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch {}
 if ((+cfg.ver || 0) < 3) { cfg.regex = DEF.regex; cfg.res = DEF.res; cfg.bitrate = DEF.bitrate; }
-delete cfg.timeMode; delete cfg.timeOffset; cfg.ver = 4;
+delete cfg.timeMode; delete cfg.timeOffset;
+if ((+cfg.ver || 0) < 5) { if (['2.5', '4', '6'].includes(String(cfg.bitrate))) cfg.bitrate = '8'; cfg.res = '1080'; }
+cfg.ver = 5;
 const saveCfg = () => { try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch {} };
 
 /* ---------------- Thời gian ---------------- */
@@ -364,13 +366,13 @@ function beep(freq = 1900) {
 
 /* ---------------- Camera ---------------- */
 const vid = $('cam'), cv = $('view');
-let ctx = cv.getContext('2d');
+let ctx = cv.getContext('2d', {alpha: false});
 let stream = null, vtrack = null, facing = 'environment', torchOn = false, wakeLock = null;
 
 async function startCam() {
   stopCam();
   const h = +cfg.res, w = Math.round(h * 16 / 9);
-  const video = {facingMode: {ideal: facing}, width: {ideal: w}, height: {ideal: h}, frameRate: {ideal: 30}};
+  const video = {facingMode: {ideal: facing}, width: {ideal: w}, height: {ideal: h}, frameRate: {ideal: 30}, resizeMode: 'none'};
   try {
     stream = await navigator.mediaDevices.getUserMedia({video, audio: {echoCancellation: true, noiseSuppression: true}});
   } catch (e) {
@@ -385,7 +387,13 @@ async function startCam() {
   vid.srcObject = stream;
   await vid.play().catch(() => {});
   vtrack = stream.getVideoTracks()[0];
-  try { const c = vtrack.getCapabilities ? vtrack.getCapabilities() : {}; if (c.focusMode && c.focusMode.includes('continuous')) await vtrack.applyConstraints({advanced: [{focusMode: 'continuous'}]}); } catch {}
+  try {
+    const c = vtrack.getCapabilities ? vtrack.getCapabilities() : {}, adv = {};
+    if (c.focusMode && c.focusMode.includes('continuous')) adv.focusMode = 'continuous';
+    if (c.exposureMode && c.exposureMode.includes('continuous')) adv.exposureMode = 'continuous';
+    if (c.whiteBalanceMode && c.whiteBalanceMode.includes('continuous')) adv.whiteBalanceMode = 'continuous';
+    if (Object.keys(adv).length) await vtrack.applyConstraints({advanced: [adv]});
+  } catch {}
   torchOn = false; $('btnTorch').classList.remove('on');
   let caps = {}; try { caps = vtrack.getCapabilities ? vtrack.getCapabilities() : {}; } catch {}
   $('btnTorch').style.visibility = caps.torch ? 'visible' : 'hidden';
@@ -513,11 +521,32 @@ function drawOverlay(W = cv.width, H = cv.height, showRec = recording) {
   }
   ctx.restore();
 }
-function loop() {
-  if (vid.readyState >= 2 && vid.videoWidth) {
-    if (!recording && (cv.width !== vid.videoWidth || cv.height !== vid.videoHeight)) sizeCanvas();
-    drawVideo(); drawOverlay();
+// Vẽ khung hình: chỉ vẽ khi camera có khung hình mới (requestVideoFrameCallback), khung chữ thông tin được vẽ sẵn
+// vào một lớp riêng và chỉ vẽ lại khi nội dung đổi (2 lần/giây) – giảm tải để video đủ 30 khung hình/giây.
+const ovCache = document.createElement('canvas'), ovCtx = ovCache.getContext('2d');
+let ovKey = '', newFrame = true;
+function overlayKey() {
+  return [cv.width, cv.height, Math.floor(now().getTime() / 1000), curCode, serials.join(), cfg.shop, cfg.gps, cfg.addr, cfg.addrFixed, addr,
+    geo ? [geo.latitude.toFixed(5), geo.longitude.toFixed(5), Math.round(geo.accuracy)].join() : geoErr,
+    recording ? Math.floor((performance.now() - recT0) / 500) : '-', recMeta && recording ? recMeta.vcode : '', timeOk()].join('|');
+}
+function drawFrame() {
+  if (!(vid.readyState >= 2 && vid.videoWidth)) return;
+  if (!recording && (cv.width !== vid.videoWidth || cv.height !== vid.videoHeight)) sizeCanvas();
+  drawVideo();
+  const k = overlayKey();
+  if (k !== ovKey || ovCache.width !== cv.width || ovCache.height !== cv.height) {
+    ovKey = k;
+    if (ovCache.width !== cv.width || ovCache.height !== cv.height) { ovCache.width = cv.width; ovCache.height = cv.height; } else ovCtx.clearRect(0, 0, ovCache.width, ovCache.height);
+    const saved = ctx; ctx = ovCtx;
+    try { drawOverlay(cv.width, cv.height, recording); } finally { ctx = saved; }
   }
+  ctx.drawImage(ovCache, 0, 0);
+}
+function onVideoFrame() { newFrame = true; vid.requestVideoFrameCallback(onVideoFrame); }
+if (vid.requestVideoFrameCallback) vid.requestVideoFrameCallback(onVideoFrame);
+function loop() {
+  if (!vid.requestVideoFrameCallback || newFrame) { newFrame = false; drawFrame(); }
   requestAnimationFrame(loop);
 }
 
@@ -587,26 +616,29 @@ async function initScanner() {
     } catch (e) { console.warn('zxing init failed', e && e.message); }
   }
 }
+let recTick = 0;
 async function scanTick() {
   if (sMode || scanBusy || !scanOn || !stream || vid.readyState < 2 || !vid.videoWidth || !detector) return;
+  // Đang quay: quét nhẹ (0,75 giây/lần, chỉ vùng khung vàng) để camera giữ đủ 30 khung hình/giây
+  if (recording) { recTick = (recTick + 1) % 3; if (recTick) return; }
   scanBusy = true;
   try {
     scanPass++;
     const vw = vid.videoWidth, vh = vid.videoHeight, kx = vw / (cv.width || vw), ky = vh / (cv.height || vh);
     const sr = scanRect();
     // Luân phiên 3 lượt: vùng khung vàng → toàn khung hình → phóng to vùng giữa (bắt mã seri nhỏ)
-    const pass = scanPass % 3;
+    const pass = recording ? 0 : scanPass % 3;
     const r = pass === 0 ? {x: sr.x * kx, y: sr.y * ky, w: sr.w * kx, h: sr.h * ky}
       : pass === 1 ? {x: 0, y: 0, w: vw, h: vh}
       : {x: vw * 0.2, y: vh * 0.25, w: vw * 0.6, h: vh * 0.5};
-    const k = pass === 2 ? Math.min(2, 1400 / r.w) : Math.min(1, 1600 / Math.max(r.w, r.h));
+    const k = recording ? Math.min(1, (scanKind === 'wasm' ? 900 : 1280) / Math.max(r.w, r.h)) : pass === 2 ? Math.min(2, 1400 / r.w) : Math.min(1, 1600 / Math.max(r.w, r.h));
     sc.width = Math.round(r.w * k); sc.height = Math.round(r.h * k);
     sctx.drawImage(vid, r.x, r.y, r.w, r.h, 0, 0, sc.width, sc.height);
     const conv = (r, src) => r.map(b => ({text: b.rawValue, qr: /qr|matrix/.test(b.format), fmt: b.format, src}));
     let found = [];
     try { found = conv(await detector.detect(sc), scanKind === 'wasm' ? 'zxing' : 'chrome'); } catch (e) { scanErr = 'Bộ 1: ' + (e && e.message || e); }
     // Bộ thứ nhất không thấy gì mới (chỉ thấy lại mã vận đơn đang dùng) → thử thêm zxing-cpp trên cùng khung hình
-    if (detector2 && found.every(f => clean(f.text) === curCode)) {
+    if (detector2 && !recording && found.every(f => clean(f.text) === curCode)) {
       try { const more = conv(await detector2.detect(sc), 'zxing').filter(m => !found.some(f => f.text === m.text)); found = found.concat(more); }
       catch (e) { scanErr = 'Bộ 2: ' + (e && e.message || e); }
     }
@@ -1334,7 +1366,7 @@ $('btnUpAll').onclick = async () => {
 document.querySelectorAll('.ovl').forEach(o => o.addEventListener('click', e => { if (e.target === o) o.classList.remove('on'); }));
 
 /* ---------------- Cập nhật phiên bản ---------------- */
-const APP_VERSION = '2.7';
+const APP_VERSION = '2.8';
 const verNum = v => String(v).split('.').map(n => parseInt(n, 10) || 0);
 function newer(a, b) { const x = verNum(a), y = verNum(b); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let latest = null, updDismissed = '';
