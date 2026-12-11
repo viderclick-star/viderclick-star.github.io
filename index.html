@@ -218,7 +218,8 @@ code{background:#24262b;padding:1px 5px;border-radius:5px;overflow-wrap:anywhere
       </div>
 
       <div class="grp"><h3>Quét mã vận đơn</h3>
-        <div class="row"><label for="sAutoRec">Tự quay khi quét được mã<small>Quét mã xong là bắt đầu quay ngay</small></label><input type="checkbox" class="sw" id="sAutoRec"></div>
+        <div class="row"><label for="sAutoRec">Tự động quay<small>Tự bắt đầu quay khi đủ điều kiện bên dưới</small></label><input type="checkbox" class="sw" id="sAutoRec"></div>
+        <div class="row"><label>Bắt đầu quay khi</label><select id="sRecStart"><option value="both">Có đủ mã vận đơn + seri (chất lượng cao)</option><option value="code">Quét được mã vận đơn</option></select></div>
         <div class="row"><label for="sAutoStop">Quét mã mới thì tự lưu video cũ<small>Dừng, lưu và quay tiếp đơn mới</small></label><input type="checkbox" class="sw" id="sAutoStop"></div>
         <div class="row"><label for="sReq">Bắt buộc có mã mới cho quay<small>Tên video luôn là mã vận đơn Shopee</small></label><input type="checkbox" class="sw" id="sReq"></div>
         <div class="row"><label for="sBeep">Tiếng bíp và rung khi quét</label><input type="checkbox" class="sw" id="sBeep"></div>
@@ -240,7 +241,7 @@ code{background:#24262b;padding:1px 5px;border-radius:5px;overflow-wrap:anywhere
         <div class="row"><label for="sAutoUp">Tự tải lên Drive sau khi quay</label><input type="checkbox" class="sw" id="sAutoUp"></div>
         <div class="row"><label for="sLocal">Tải thêm một bản về máy</label><input type="checkbox" class="sw" id="sLocal"></div>
         <div class="row"><label for="sSheet">Ghi sổ nhật ký Google Sheets<small>File "Nhật ký video đóng hàng" trong thư mục Drive, mỗi video 1 dòng</small></label><input type="checkbox" class="sw" id="sSheet"></div>
-        <div class="row"><label for="sShare">Mở link xem video cho người có link<small>Bật nếu bạn gửi link Drive cho Shopee khi khiếu nại. Video có địa chỉ shop nên chỉ bật khi cần.</small></label><input type="checkbox" class="sw" id="sShare"></div>
+        <div class="row"><label for="sShare">Cho đội Shopee xem bằng link<small>Video tải lên được mở quyền "ai có link đều xem được" để gửi link khi khiếu nại. Video có địa chỉ shop – tắt nếu không muốn.</small></label><input type="checkbox" class="sw" id="sShare"></div>
         <details><summary>Cách lấy Client ID (làm 1 lần)</summary>
           <ol>
             <li>Vào <b>console.cloud.google.com</b>, tạo một dự án mới.</li>
@@ -263,7 +264,7 @@ code{background:#24262b;padding:1px 5px;border-radius:5px;overflow-wrap:anywhere
 <!-- Danh sách video -->
 <div class="ovl" id="dlgList">
   <div class="sheet">
-    <header><h2>Video &amp; ảnh</h2><a class="btn sm ghost" id="btnSheet" target="_blank" rel="noopener" hidden><svg class="ic"><use href="#i-sheet"/></svg>Sổ</a>&nbsp;<button class="btn sm ghost" id="btnUpAll" type="button"><svg class="ic"><use href="#i-cloud"/></svg>Tải hết</button>&nbsp;<button class="icon" id="btnCloseList" type="button" aria-label="Đóng"><svg class="ic"><use href="#i-x"/></svg></button></header>
+    <header><h2>Video &amp; ảnh</h2><a class="btn sm ghost" id="btnSheet" target="_blank" rel="noopener" hidden><svg class="ic"><use href="#i-sheet"/></svg>Sổ</a>&nbsp;<button class="btn sm ghost" id="btnUpAll" type="button"><svg class="ic"><use href="#i-cloud"/></svg>Tải lên Drive</button>&nbsp;<button class="icon" id="btnCloseList" type="button" aria-label="Đóng"><svg class="ic"><use href="#i-x"/></svg></button></header>
     <div class="body" id="listBody"></div>
   </div>
 </div>
@@ -286,13 +287,14 @@ const DEF = {shop:'HARMANKARDON', gps:true, addr:true, addrFixed:'', reqSync:tru
   autoRec:true, autoStop:true, requireCode:true, beep:true, regex:'^SPXVN\\d{10,13}[A-Z]?$',
   serialOn:true, serialRe:'^(?=.*\\d)[A-Z0-9-]{6,32}$',
   res:'1080', bitrate:'8', maxMin:'10', clientId:'', folder:'Video Đóng Hàng', dayFolder:true, autoUp:true, keepLocal:false,
-  sheetOn:true, shareLink:false, ver:5};
+  sheetOn:true, shareLink:true, recStart:'both', hqBitrate:'12', ver:6};
 let cfg = {...DEF};
 try { Object.assign(cfg, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch {}
 if ((+cfg.ver || 0) < 3) { cfg.regex = DEF.regex; cfg.res = DEF.res; cfg.bitrate = DEF.bitrate; }
 delete cfg.timeMode; delete cfg.timeOffset;
 if ((+cfg.ver || 0) < 5) { if (['2.5', '4', '6'].includes(String(cfg.bitrate))) cfg.bitrate = '8'; cfg.res = '1080'; }
-cfg.ver = 5;
+if ((+cfg.ver || 0) < 6) { cfg.shareLink = true; cfg.recStart = 'both'; }
+cfg.ver = 6;
 const saveCfg = () => { try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch {} };
 
 /* ---------------- Thời gian ---------------- */
@@ -513,7 +515,7 @@ function drawOverlay(W = cv.width, H = cv.height, showRec = recording) {
   for (const r of rows) { r.draw(bx + ip, y, r.h); y += r.h + gap; }
   // Góc trên phải: REC nhỏ
   if (showRec) {
-    const rs = u * 2.4, label = 'REC ' + fDur(performance.now() - recT0);
+    const rs = u * 2.4, label = (hqMode ? 'REC HQ ' : 'REC ') + fDur(performance.now() - recT0);
     setFont(rs, 700); const lw = ctx.measureText(label).width, pw = lw + u * 4.6, ph = rs * 1.7;
     ctx.fillStyle = 'rgba(0,0,0,.5)'; rr(W - m - pw, m, pw, ph, ph / 2); ctx.fill();
     if (Math.floor(performance.now() / 500) % 2 === 0) { ctx.fillStyle = '#ff2d2d'; ctx.beginPath(); ctx.arc(W - m - pw + u * 1.9, m + ph / 2, u * 0.8, 0, 7); ctx.fill(); }
@@ -528,7 +530,7 @@ let ovKey = '', newFrame = true;
 function overlayKey() {
   return [cv.width, cv.height, Math.floor(now().getTime() / 1000), curCode, serials.join(), cfg.shop, cfg.gps, cfg.addr, cfg.addrFixed, addr,
     geo ? [geo.latitude.toFixed(5), geo.longitude.toFixed(5), Math.round(geo.accuracy)].join() : geoErr,
-    recording ? Math.floor((performance.now() - recT0) / 500) : '-', recMeta && recording ? recMeta.vcode : '', timeOk()].join('|');
+    recording ? Math.floor((performance.now() - recT0) / 500) + (hqMode ? 'h' : '') : '-', recMeta && recording ? recMeta.vcode : '', timeOk()].join('|');
 }
 function drawFrame() {
   if (!(vid.readyState >= 2 && vid.videoWidth)) return;
@@ -620,7 +622,7 @@ let recTick = 0;
 async function scanTick() {
   if (sMode || scanBusy || !scanOn || !stream || vid.readyState < 2 || !vid.videoWidth || !detector) return;
   // Đang quay: quét nhẹ (0,75 giây/lần, chỉ vùng khung vàng) để camera giữ đủ 30 khung hình/giây
-  if (recording) { recTick = (recTick + 1) % 3; if (recTick) return; }
+  if (recording) { recTick = (recTick + 1) % (hqMode ? 6 : 3); if (recTick) return; }
   scanBusy = true;
   try {
     scanPass++;
@@ -721,20 +723,28 @@ function addSerial(c, manual) {
   serials.push(c);
   if (recording && recMeta && recMeta.serials !== serials) recMeta.serials = serials;
   beep(1300); toast((manual ? 'Đã thêm seri: ' : 'Đã quét seri: ') + c); renderSerials();
+  setTimeout(maybeAutoStart, 300);
 }
 function renderSerials() {
   const box = $('serialRow');
   box.hidden = !serials.length;
   box.innerHTML = '<span class="slab">Seri</span>' + serials.map((s, i) => `<button class="schip" type="button" data-i="${i}">${esc(s)}<svg class="ic"><use href="#i-x"/></svg></button>`).join('');
 }
+// Đủ điều kiện thì tự quay: mặc định cần cả mã vận đơn và mã seri → quay chất lượng cao (HQ)
+function readyToRec() { return !!curCode && (cfg.recStart === 'code' || serials.length > 0); }
+function maybeAutoStart() {
+  if (recording || !stream || !cfg.autoRec) return;
+  if (readyToRec()) startRec();
+  else if (curCode && cfg.recStart !== 'code') hint('needSerial', 'Đã có mã vận đơn – quét hoặc nhập mã seri để bắt đầu quay chất lượng cao');
+}
 async function onNewCode(c) {
   if (codeBusy) return; codeBusy = true;
   try {
     beep(); toast('Đã quét: ' + c);
     if (recording) {
-      if (cfg.autoStop) { await stopRec(); setCode(c); if (cfg.autoRec) startRec(); }
+      if (cfg.autoStop) { await stopRec(); setCode(c); maybeAutoStart(); }
       else { setCode(c); if (recMeta && !recMeta.codes.includes(c)) recMeta.codes.push(c); }
-    } else { setCode(c); if (cfg.autoRec && stream) startRec(); }
+    } else { setCode(c); maybeAutoStart(); }
   } finally { codeBusy = false; }
 }
 let curCode = '';
@@ -768,7 +778,7 @@ addEventListener('keydown', e => {
 });
 
 /* ---------------- Quay video ---------------- */
-let rec = null, chunks = [], recording = false, recT0 = 0, recMeta = null, recOut = null, maxTimer = null;
+let rec = null, chunks = [], recording = false, recT0 = 0, recMeta = null, recOut = null, maxTimer = null, hqMode = false;
 function pickMime() {
   // Ưu tiên MP4 H.264 (xem được trên mọi máy, Shopee nhận), High profile cho hình nét hơn
   const list = ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs=avc1.4D0028,mp4a.40.2', 'video/mp4;codecs=avc1.42E028,mp4a.40.2', 'video/mp4;codecs=avc1.42E01F,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
@@ -783,11 +793,15 @@ function startRec() {
   recOut = cv.captureStream(30);
   stream.getAudioTracks().forEach(t => recOut.addTrack(t));
   const mime = pickMime();
-  try { rec = new MediaRecorder(recOut, {mimeType: mime || undefined, videoBitsPerSecond: Math.round(+cfg.bitrate * 1e6), audioBitsPerSecond: 128000}); }
+  // Chế độ chất lượng cao (HQ): khi đã có đủ mã vận đơn + seri → bitrate cao nhất, tắt quét mã nặng trong lúc quay
+  const hq = !!curCode && serials.length > 0;
+  hqMode = hq;
+  const mbps = hq ? Math.max(+cfg.bitrate || 8, +cfg.hqBitrate || 12) : (+cfg.bitrate || 8);
+  try { rec = new MediaRecorder(recOut, {mimeType: mime || undefined, videoBitsPerSecond: Math.round(mbps * 1e6), audioBitsPerSecond: 128000}); }
   catch { rec = new MediaRecorder(recOut); }
   chunks = [];
   rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
-  recMeta = {codes: curCode ? [curCode] : [], serials, shop: cfg.shop, shown: now(), real: new Date(), time: timeMeta(), vcode: newCode(),
+  recMeta = {codes: curCode ? [curCode] : [], serials, shop: cfg.shop, shown: now(), real: new Date(), time: timeMeta(), vcode: newCode(), hq, mbps,
     lat: geo ? geo.latitude : null, lon: geo ? geo.longitude : null, acc: geo ? geo.accuracy : null, addr: cfg.addrFixed || addr, mime: rec.mimeType || mime || 'video/webm'};
   rec.start(1000);
   recording = true; recT0 = performance.now();
@@ -808,7 +822,7 @@ function stopRec() {
       await saveVideo(blob, meta, dur);
       res();
     };
-    recording = false;
+    recording = false; hqMode = false;
     $('btnRec').classList.remove('on'); $('btnFlip').disabled = false; document.body.classList.remove('rec');
     try { rec.stop(); } catch { res(); }
   });
@@ -1151,13 +1165,25 @@ function login() {
 function driveChip() {
   const c = $('chipDrive');
   const t = $('driveTxt');
+  const nPend = items.filter(i => i.blob && i.status !== 'done').length, up = items.find(i => i.status === 'up');
   if (!cfg.clientId) { c.className = 'chip'; t.textContent = 'Chưa cài'; }
-  else if (tokenOk()) { c.className = 'chip ok'; t.textContent = 'Drive'; }
+  else if (up) { c.className = 'chip ok'; t.textContent = Math.round((up.progress || 0) * 100) + '%'; }
+  else if (nPend) { c.className = 'chip warn'; t.textContent = 'Tải lên ' + nPend; }
+  else if (tokenOk()) { c.className = 'chip ok'; t.textContent = 'Drive ✓'; }
   else { c.className = 'chip warn'; t.textContent = 'Drive'; }
   const pending = items.some(i => i.blob && i.status !== 'done');
   $('loginBar').style.display = (!tokenOk() && cfg.clientId && pending && items.some(i => i.status === 'login')) ? 'flex' : 'none';
 }
-$('chipDrive').onclick = () => { if (tokenOk()) { toast('Đã kết nối Google Drive'); return; } login().then(() => { toast('Đã kết nối Google Drive'); uploadQueue(false); }).catch(() => {}); };
+// Nút Drive trên thanh trên cùng = nút "Tải lên Drive": đăng nhập nếu cần rồi tải lên tất cả video/ảnh đang chờ
+async function uploadAllNow() {
+  if (!cfg.clientId) { toast('Chưa kết nối Google Drive – dán Client ID trong Cài đặt', 3500); openSettings(); return; }
+  items.forEach(i => { if (i.blob && i.status !== 'done' && i.status !== 'up') { i.status = 'wait'; i.err = ''; } });
+  if (!tokenOk()) { try { await login(); } catch { return; } }
+  const n = items.filter(i => i.blob && i.status !== 'done').length;
+  toast(n ? `Đang tải ${n} file lên Google Drive…` : 'Tất cả đã có trên Drive ✓', 2500);
+  uploadQueue(true);
+}
+$('chipDrive').onclick = uploadAllNow;
 $('btnRelogin').onclick = () => login().then(() => uploadQueue(false)).catch(() => {});
 
 const folderCache = {};
@@ -1222,7 +1248,7 @@ async function uploadItem(it) {
   if (!loc) throw new Error('Drive không trả về địa chỉ tải lên');
   return new Promise((ok, no) => {
     const x = new XMLHttpRequest(); x.open('PUT', loc); x.setRequestHeader('Content-Type', type);
-    x.upload.onprogress = e => { if (e.lengthComputable) { it.progress = e.loaded / e.total; paintProgress(it); } };
+    x.upload.onprogress = e => { if (e.lengthComputable) { it.progress = e.loaded / e.total; paintProgress(it); driveChip(); } };
     x.onload = () => { if (x.status >= 200 && x.status < 300) { try { ok(JSON.parse(x.responseText)); } catch { ok({}); } } else if (x.status === 401) { token = ''; const e = new Error('login'); e.login = true; no(e); } else no(new Error('Tải lên lỗi ' + x.status)); };
     x.onerror = () => no(new Error('Mất kết nối mạng'));
     x.send(it.blob);
@@ -1325,12 +1351,12 @@ function renderList() {
   body.innerHTML = items.map(it => {
     const [lb, cls] = ST[it.status] || ST.wait;
     return `<div class="item" data-id="${esc(it.id)}">
-      <div class="top2">${it.kind === 'photo' && it.thumb && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(it.thumb) ? `<img class="thumb" alt="" src="${it.thumb}">` : ''}<div class="n"><span class="kind">${it.kind === 'photo' ? 'ẢNH' : 'VIDEO'}</span>${esc(it.name)}</div></div>
+      <div class="top2">${it.kind === 'photo' && it.thumb && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(it.thumb) ? `<img class="thumb" alt="" src="${it.thumb}">` : ''}<div class="n"><span class="kind">${it.kind === 'photo' ? 'ẢNH' : (it.meta.hq ? 'VIDEO HQ' : 'VIDEO')}</span>${esc(it.name)}</div></div>
       <div class="m">${esc(fFull(new Date(it.meta.shown)))} · ${it.kind === 'photo' ? `${it.w}×${it.h}` : fDur(it.dur)} · ${(it.size / 1048576).toFixed(1)} MB${it.meta.serials && it.meta.serials.length ? ' · Seri: ' + esc(it.meta.serials.join(', ')) : ''}${it.meta.vcode ? ' · Mã XT: ' + esc(it.meta.vcode) : ''}${it.meta.time && it.meta.time.ok ? ' · ✓ giờ chuẩn' : it.meta.time ? ' · giờ điện thoại' : ''}${it.err ? ' · ' + esc(it.err) : ''}${it.logged ? ' · Đã ghi sổ' : it.sheetErr ? ' · ' + esc(it.sheetErr) : ''}</div>
       <div class="a"><span class="st ${cls}">${lb}</span>
         ${it.blob ? '<button class="btn sm ghost" data-a="dl" type="button"><svg class="ic"><use href="#i-dl"/></svg>Tải về</button>' : ''}
         ${it.blob && it.status !== 'up' && it.status !== 'done' ? '<button class="btn sm ghost" data-a="up" type="button"><svg class="ic"><use href="#i-cloud"/></svg>Lên Drive</button>' : ''}
-        ${it.link ? `<a class="btn sm ghost" href="${esc(it.link)}" target="_blank" rel="noopener"><svg class="ic"><use href="#i-ext"/></svg>Mở Drive</a>` : ''}
+        ${it.link ? `<a class="btn sm ghost" href="${esc(it.link)}" target="_blank" rel="noopener"><svg class="ic"><use href="#i-ext"/></svg>Mở</a><button class="btn sm ghost" data-a="cp" type="button" style="color:#93c5fd">Sao chép link</button>` : ''}
         ${it.status !== 'up' ? '<button class="btn sm ghost" data-a="rm" type="button" aria-label="Xoá" style="margin-left:auto"><svg class="ic"><use href="#i-trash"/></svg></button>' : ''}
       </div>
       ${it.status === 'up' ? `<div class="bar"><i style="width:${Math.round((it.progress || 0) * 100)}%"></i></div>` : ''}
@@ -1346,6 +1372,13 @@ $('listBody').addEventListener('click', async e => {
   const id = b.closest('.item').dataset.id, it = items.find(i => i.id === id); if (!it) return;
   const a = b.dataset.a;
   if (a === 'dl') downloadItem(it);
+  if (a === 'cp') {
+    const txt = `${it.name.replace(/\.[a-z0-9]+$/i, '')} – ${it.link}`;
+    let ok = false;
+    try { await navigator.clipboard.writeText(it.link); ok = true; } catch {}
+    if (!ok) { const ta = document.createElement('textarea'); ta.value = it.link; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { ok = document.execCommand('copy'); } catch {} ta.remove(); }
+    toast(ok ? 'Đã sao chép link – dán vào khiếu nại Shopee' : txt, ok ? 3000 : 9000);
+  }
   if (a === 'up') {
     it.status = 'wait'; it.err = '';
     if (!tokenOk()) { try { await login(); } catch { renderList(); return; } }
@@ -1358,15 +1391,11 @@ $('listBody').addEventListener('click', async e => {
 });
 $('btnList').onclick = () => { $('dlgList').classList.add('on'); renderList(); };
 $('btnCloseList').onclick = () => $('dlgList').classList.remove('on');
-$('btnUpAll').onclick = async () => {
-  items.forEach(i => { if (i.blob && i.status !== 'done' && i.status !== 'up') { i.status = 'wait'; i.err = ''; } });
-  if (!tokenOk()) { try { await login(); } catch { return; } }
-  uploadQueue(true);
-};
+$('btnUpAll').onclick = uploadAllNow;
 document.querySelectorAll('.ovl').forEach(o => o.addEventListener('click', e => { if (e.target === o) o.classList.remove('on'); }));
 
 /* ---------------- Cập nhật phiên bản ---------------- */
-const APP_VERSION = '2.8';
+const APP_VERSION = '2.9';
 const verNum = v => String(v).split('.').map(n => parseInt(n, 10) || 0);
 function newer(a, b) { const x = verNum(a), y = verNum(b); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let latest = null, updDismissed = '';
@@ -1407,7 +1436,7 @@ setInterval(() => checkUpdate(false), 30 * 60e3);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkUpdate(false); });
 
 /* ---------------- Màn hình cài đặt ---------------- */
-const F = {sShop: 'shop', sGps: 'gps', sAddr: 'addr', sAddrFixed: 'addrFixed', sAutoRec: 'autoRec', sAutoStop: 'autoStop', sReq: 'requireCode', sBeep: 'beep', sRegex: 'regex', sRes: 'res', sBitrate: 'bitrate', sMax: 'maxMin', sClient: 'clientId', sFolder: 'folder', sDay: 'dayFolder', sAutoUp: 'autoUp', sLocal: 'keepLocal', sSerialOn: 'serialOn', sSerialRe: 'serialRe', sSheet: 'sheetOn', sShare: 'shareLink', sReqSync: 'reqSync', sScanDebug: 'scanDebug'};
+const F = {sShop: 'shop', sGps: 'gps', sAddr: 'addr', sAddrFixed: 'addrFixed', sAutoRec: 'autoRec', sAutoStop: 'autoStop', sReq: 'requireCode', sBeep: 'beep', sRegex: 'regex', sRes: 'res', sBitrate: 'bitrate', sMax: 'maxMin', sClient: 'clientId', sFolder: 'folder', sDay: 'dayFolder', sAutoUp: 'autoUp', sLocal: 'keepLocal', sSerialOn: 'serialOn', sSerialRe: 'serialRe', sSheet: 'sheetOn', sShare: 'shareLink', sReqSync: 'reqSync', sScanDebug: 'scanDebug', sRecStart: 'recStart'};
 let clockTimer = null;
 function openSettings() {
   for (const [id, k] of Object.entries(F)) { const el = $(id); if (el.type === 'checkbox') el.checked = !!cfg[k]; else el.value = cfg[k]; }
