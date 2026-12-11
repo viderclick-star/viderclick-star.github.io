@@ -1,0 +1,117 @@
+# Camera Đóng Hàng – Hướng dẫn cài đặt
+
+App chạy trên trình duyệt điện thoại (Chrome trên Android, Safari trên iPhone). Chỉ có một file `index.html`, không cần cài từ CH Play hay App Store.
+
+## Tính năng
+
+- Quay video với ngày, giờ, thứ in trên hình, đồng hồ chạy từng giây giống camera timestamp.
+- Định vị GPS: in toạ độ, sai số và địa chỉ (tự đổi từ toạ độ, hoặc tự nhập địa chỉ cố định).
+- Quét mã vận đơn Shopee (SPX…) bằng camera, ưu tiên mã QR trên phiếu. Mã QR có cơ chế tự sửa lỗi nên luôn đọc đúng. Mã vạch in nhiệt dễ mờ nên chỉ được nhận khi đọc ra giống nhau 2 lần. App bỏ qua mã đơn hàng (VD `261211J3KCKQKQ`) và mã SPX sai định dạng. Cũng dùng được súng quét USB/Bluetooth.
+- Tên shop mặc định: **HARMANKARDON** (đổi được trong Cài đặt).
+- Mã vận đơn hiện to trên video. **Tên file video chính là mã vận đơn Shopee**, ví dụ `SPXVN064812345678.mp4`. Nếu quay lại cùng một đơn, file sau tự thêm đuôi `_2`, `_3`, nên không ghi đè file cũ. Mặc định app chỉ cho quay khi đã có mã (tắt được trong Cài đặt).
+- Tên shop/chủ shop in trên video.
+- **Quét mã seri loa**: sau khi đã có mã vận đơn, đưa tem S/N trên loa hoặc hộp vào giữa khung. Seri hiện ngay trên màn hình và trên video. Quét được nhiều seri cho một đơn; bấm ✕ trên thẻ seri để xoá seri quét nhầm. Mã EAN/UPC của vỏ hộp (dãy 8, 12, 13 hoặc 14 số) được bỏ qua.
+- Khung thông tin trên video gọn ở góc dưới trái, chiếm khoảng 1/4 khung hình: mã vận đơn, giờ, ngày, thứ, shop, seri, toạ độ, địa chỉ. Góc trên phải có chữ REC nhỏ.
+- **Chế độ chứng cứ (chống giả thời gian):**
+  - **Giờ chuẩn từ máy chủ:** khi mở app và sau mỗi 5 phút, app đối chiếu giờ với máy chủ (sai số khoảng ±1 giây). Giờ in trên hình là giờ chuẩn, kể cả khi đồng hồ điện thoại bị chỉnh sai. Cạnh giờ có dấu **✓ giờ chuẩn**. Nếu chưa đối chiếu được (không có mạng), hình ghi rõ "giờ điện thoại". Mặc định app không cho quay hay chụp khi chưa có giờ chuẩn (tắt được trong Cài đặt).
+  - **Không có chức năng chỉnh tay ngày giờ.**
+  - **Mã xác thực:** mỗi video và ảnh có một mã riêng, ví dụ `F74B-Q2QP`, in trên hình và ghi vào sổ cùng mô tả file.
+  - **Dấu vân tay SHA-256:** app tính ngay khi quay xong. Nếu file bị cắt ghép hay sửa dù chỉ 1 khung hình, dấu vân tay sẽ khác.
+  - **Giờ tải lên Drive** do máy chủ Google ghi nhận, không ai chỉnh được. Giờ này được ghi vào sổ để đối chiếu với giờ in trên video.
+  - Chip đồng hồ ở thanh trên: **✓ xanh** là giờ chuẩn và điện thoại đúng giờ; **✓ vàng** là giờ chuẩn nhưng đồng hồ điện thoại đang lệch (app vẫn in giờ chuẩn); **! đỏ** là chưa đối chiếu được. Bấm vào chip để đối chiếu lại.
+- **Chụp ảnh** (nút máy ảnh cạnh nút quay): ảnh có cùng khung thông tin như video (mã vận đơn, giờ, ngày, thứ, shop, seri, toạ độ, địa chỉ). Chụp được cả khi đang quay, video không bị gián đoạn. Khi không quay, máy hỗ trợ (Chrome Android) chụp bằng cảm biến ở độ phân giải cao nhất, tối đa khoảng 12 MP. Ảnh đặt tên theo mã vận đơn: `SPXVN06391292337C_anh_1.jpg`, `_anh_2.jpg`…, được tải lên cùng thư mục ngày với video và ghi một dòng "Ảnh chụp" trong sổ.
+- **Sổ nhật ký Google Sheets** "Nhật ký video đóng hàng" được tạo tự động trong thư mục Drive, mỗi video một dòng, luôn sắp theo thời gian từ cũ đến mới. Các cột: STT, Ngày, Giờ, Mã vận đơn, Mã seri, Tên shop, Thời lượng, Dung lượng, Link, Vị trí, Đồng hồ điện thoại, Nguồn giờ, Giờ tải lên Drive (máy chủ Google), SHA-256, Mã xác thực. Trong danh sách video có nút **Sổ** để mở bảng.
+- Quét liên tục: quét mã là quay, quét mã đơn tiếp theo thì tự lưu video cũ và quay đơn mới.
+- Tự tải lên Google Drive, có thư mục con theo ngày. Mô tả file ghi đủ mã đơn, shop, giờ, toạ độ, địa chỉ.
+- Video được giữ trên máy cho tới khi tải lên xong. Mất mạng hay tải lại trang cũng không mất video.
+- Bật đèn flash, đổi camera trước/sau, giữ màn hình luôn sáng, tự dừng sau số phút đã đặt.
+
+## Bước 1 – Đưa app lên mạng (bắt buộc dùng HTTPS)
+
+Trình duyệt chỉ cho mở camera và GPS khi trang chạy bằng HTTPS. Cách nhanh nhất, miễn phí:
+
+**Netlify Drop**
+1. Giải nén `camera-dong-hang.zip` ra thư mục `camera-dong-hang`. Thư mục gồm `index.html`, `manifest.webmanifest`, `sw.js` và các file icon.
+2. Vào **app.netlify.com/drop** và kéo thả cả thư mục vào trang.
+3. Netlify cho bạn một địa chỉ dạng `https://ten-ngau-nhien.netlify.app`. Bạn tạo tài khoản miễn phí để giữ link và đổi tên cho dễ nhớ.
+
+Bạn cũng có thể dùng GitHub Pages, Cloudflare Pages hoặc hosting riêng có HTTPS.
+
+**Trên điện thoại:** mở link đó, chọn **Thêm vào màn hình chính** (Add to Home Screen) để dùng như một app.
+
+## Bước 1b – Tạo file APK để cài trên Android
+
+App dùng dạng APK "Trusted Web Activity": file APK mở app bằng nhân Chrome, có icon riêng ngoài màn hình chính và chạy toàn màn hình. Cách này giúp camera, GPS và đăng nhập Google Drive đều hoạt động. Nếu đóng gói bằng WebView thông thường thì Google sẽ chặn đăng nhập Drive.
+
+1. Làm xong Bước 1 để có link `https://…netlify.app`.
+2. Trên máy tính, vào **www.pwabuilder.com**, dán link đó và bấm **Start**.
+3. Bấm **Package for stores → Android → Generate Package** (để nguyên cài đặt mặc định, hoặc đổi Package ID thành dạng `vn.tenshop.camera`).
+4. Tải file zip về và giải nén. Trong đó có:
+   - `*.apk`: file để cài lên điện thoại.
+   - `signing.keystore` và `signing-key-info.txt`: **cất kỹ**, sau này cần để làm bản cập nhật.
+   - `assetlinks.json`
+5. Để app chạy toàn màn hình, không hiện thanh địa chỉ: trong thư mục app, tạo thư mục `.well-known`, chép `assetlinks.json` vào đó, rồi kéo thả lại cả thư mục lên Netlify (trong mục Deploys của site).
+6. Chép file `.apk` vào điện thoại qua Zalo, Drive hoặc cáp. Mở file và cho phép **Cài ứng dụng không rõ nguồn gốc**, rồi bấm **Cài đặt**.
+
+Khi bạn sửa `index.html` và đưa lên Netlify, app trên điện thoại tự cập nhật. Bạn không cần làm lại APK.
+
+## Bước 2 – Kết nối Google Drive (làm 1 lần)
+
+1. Vào **console.cloud.google.com** và tạo dự án mới, ví dụ "Camera Dong Hang".
+2. Vào **APIs & Services → Library**, bật **Google Drive API** và **Google Sheets API** (bấm Enable cho cả hai).
+3. Vào **OAuth consent screen** (Google Auth Platform):
+   - User type: **External**
+   - Điền tên app và email của bạn.
+   - Ở **Audience / Test users**, thêm các Gmail sẽ dùng app.
+4. Vào **Credentials → Create credentials → OAuth client ID**:
+   - Application type: **Web application**
+   - **Authorized JavaScript origins**: dán địa chỉ app ở Bước 1, ví dụ `https://ten-app.netlify.app` (không có dấu `/` ở cuối).
+5. Copy **Client ID** (đuôi `.apps.googleusercontent.com`).
+6. Mở app, bấm ⚙ **Cài đặt**, dán vào ô **Google OAuth Client ID** rồi bấm **Lưu**.
+7. Bấm nút **Đăng nhập Drive** ở góc trên và cho phép quyền truy cập.
+
+App chỉ xin quyền `drive.file`, tức là chỉ thấy và ghi được những file do chính app tạo ra, không đọc được file khác trong Drive của bạn.
+
+Phiên đăng nhập Google kéo dài khoảng 1 giờ. Khi hết hạn, video vẫn được giữ trên máy và app hiện nút **Đăng nhập lại**. Bấm một lần là app tải tiếp.
+
+## Cách dùng hằng ngày
+
+1. Mở app và bấm **Bật camera**, cho phép Camera, Micro và Vị trí.
+2. Đưa mã vạch trên phiếu gửi hàng vào khung vàng. App kêu bíp và tự bắt đầu quay.
+3. Đóng gói hàng trước camera.
+4. Quét mã đơn tiếp theo: video cũ tự lưu và tải lên Drive, video mới bắt đầu. Bạn cũng có thể bấm nút đỏ để dừng.
+5. Bấm **Đã lưu** để xem danh sách video và ảnh và trạng thái tải lên, tải bản sao về máy, hoặc mở file trên Drive.
+
+## Chất lượng video & chuẩn khiếu nại Shopee
+
+Video được ghi bằng MP4 H.264 (mở được trên mọi máy). Trong Cài đặt có 3 mức chất lượng:
+
+| Mức | Độ phân giải | Dung lượng |
+|---|---|---|
+| Tiết kiệm | 1080p · 2,5 Mbps | ~19 MB/phút |
+| **Chuẩn khiếu nại (mặc định)** | 1080p · 4 Mbps | ~30 MB/phút |
+| Rất nét | 1080p · 6 Mbps | ~45 MB/phút |
+
+Camera tự lấy nét liên tục. Nếu điện thoại yếu bị giật hình, chuyển độ phân giải xuống 720p.
+
+Khi quay, để video đủ dùng làm bằng chứng khiếu nại:
+- Quay **liền mạch** từ lúc cầm hàng đến lúc dán xong phiếu. Không cắt, không chỉnh sửa (app không có chức năng cắt video).
+- Lúc bắt đầu, đưa **phiếu gửi hàng** vào khung cho rõ mã vận đơn. App cũng in mã vận đơn và thời gian lên hình suốt video.
+- Quay rõ **sản phẩm, tem seri, tình trạng hàng** (nguyên seal, hoạt động bình thường nếu là hàng điện tử), rồi **vật liệu chèn lót** và đóng thùng.
+- Quay ở chỗ đủ sáng, có thể bật đèn ở nút **Đèn**.
+
+## Khi gửi khiếu nại cho Shopee
+
+Gửi video gốc (file trên Drive, không cắt, không chỉnh sửa) kèm các thông tin trong sổ: mã vận đơn, giờ quay, **mã xác thực**, **giờ tải lên Drive** và **SHA-256**. Người kiểm tra sẽ đối chiếu được:
+1. Giờ in trên video là giờ chuẩn (có dấu ✓ giờ chuẩn).
+2. File được tải lên Google Drive ngay sau giờ quay. Giờ tải lên do Google ghi, nên không thể quay hôm nay rồi giả là quay hôm trước.
+3. Mã xác thực trên hình khớp với dòng trong sổ.
+4. Trong video thấy rõ phiếu gửi hàng, và ngày đặt hàng in trên phiếu khớp với ngày quay.
+
+## Lưu ý
+
+- Trong lúc quay, đừng chuyển sang app khác hay tắt màn hình. App sẽ tự dừng và lưu video để tránh hỏng file.
+- iPhone cần iOS 16 trở lên. Trên iPhone, app quét mã bằng bộ đọc zxing-cpp đi kèm sẵn (file `zxing_reader.wasm`), không cần mạng.
+- Khi quét, để **cả ô mã QR** nằm trong khung hình (không cần quá sát). Nếu để camera quá gần, QR bị cắt mất thì app sẽ không nhận mã thay vì ghi một mã sai.
+- Mẫu mã vận đơn mặc định là mã SPX của Shopee Express (`SPXVN` + 10–13 số + 1 chữ cái). Nếu dùng đơn vị vận chuyển khác, sửa mục "Mẫu mã vận đơn" trong Cài đặt.
+- Muốn gửi link video Drive cho Shopee, bật "Mở link xem video cho người có link" trong Cài đặt. Video có địa chỉ shop, nên chỉ bật khi cần.
