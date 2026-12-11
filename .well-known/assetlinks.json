@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.viderclick_star.twa",
+        "sha256_cert_fingerprints": ["45:E4:63:98:9A:7D:04:71:E6:6D:5F:42:96:57:04:B6:8E:D0:DC:8C:25:CB:6B:6E:9F:E4:69:4C:87:2B:D3:09"]
+      }
+    }]
