@@ -1,4 +1,4 @@
-const CACHE = 'cdh-v2.5';
+const CACHE = 'cdh-v2.6';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './barcode-detector.js', './zxing_reader.wasm'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(SHELL.map(u => c.add(u).catch(() => {})))));
