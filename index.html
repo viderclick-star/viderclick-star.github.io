@@ -537,7 +537,7 @@ function startGeo() {
   }, {enableHighAccuracy: true, maximumAge: 15000, timeout: 30000});
 }
 $('chipGps').onclick = () => {
-  if (geoDenied) toast('Chưa có quyền Vị trí: vào Cài đặt điện thoại → Ứng dụng → Chrome → Quyền → Vị trí → Cho phép, rồi mở lại app', 6000);
+  if (geoDenied) toast('Chrome đang chặn vị trí cho trang này. Mở Chrome, vào ' + location.host + ', bấm biểu tượng bên trái thanh địa chỉ → Quyền → Vị trí → Cho phép, rồi đóng hẳn app và mở lại. (Kiểm tra cả: Cài đặt điện thoại → Ứng dụng → Chrome → Quyền → Vị trí.)', 9000);
   else if (geo) toast(`Vị trí ±${Math.round(geo.accuracy)}m${addr ? ' · ' + addr.slice(0, 60) : ''}`, 3500);
   else toast('Đang lấy vị trí…');
   geoDenied = false; startGeo();
@@ -1129,7 +1129,7 @@ $('btnUpAll').onclick = async () => {
 document.querySelectorAll('.ovl').forEach(o => o.addEventListener('click', e => { if (e.target === o) o.classList.remove('on'); }));
 
 /* ---------------- Cập nhật phiên bản ---------------- */
-const APP_VERSION = '2.3';
+const APP_VERSION = '2.4';
 const verNum = v => String(v).split('.').map(n => parseInt(n, 10) || 0);
 function newer(a, b) { const x = verNum(a), y = verNum(b); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let latest = null, updDismissed = '';

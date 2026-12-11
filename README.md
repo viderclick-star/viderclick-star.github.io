@@ -120,8 +120,9 @@ Gửi video gốc (file trên Drive, không cắt, không chỉnh sửa) kèm c�
 **Định vị báo "Lỗi" / "Chưa cho phép định vị":**
 1. Vào **Cài đặt điện thoại → Ứng dụng → Chrome → Quyền → Vị trí** và chọn **Chỉ cho phép khi đang dùng ứng dụng**. Bật **Dùng vị trí chính xác**.
 2. Kéo thanh thông báo xuống, bật **Vị trí** (GPS) của điện thoại.
-3. Mở lại app và bấm vào chip định vị (biểu tượng ghim) để app xin lại quyền. Khi Chrome hỏi, bấm **Cho phép**.
-4. Nếu đóng hàng tại một chỗ cố định, có thể điền sẵn **Địa chỉ cố định** trong Cài đặt. Địa chỉ đó sẽ luôn hiện trên video.
+3. **Mở chặn vị trí cho trang app trong Chrome:** nếu trước đây đã lỡ bấm "Chặn", Chrome nhớ và chặn mãi. Mở **Chrome** (trình duyệt), vào **viderclick-star.github.io**, bấm biểu tượng bên trái thanh địa chỉ → **Quyền** → **Vị trí** → **Cho phép** (hoặc **Đặt lại quyền**). Cách khác: Chrome → ⋮ → Cài đặt → Cài đặt trang web → Vị trí → mục Bị chặn → chọn trang app → Cho phép.
+4. Đóng hẳn app rồi mở lại, bấm vào chip định vị (biểu tượng ghim) để app xin lại quyền. Khi Chrome hỏi, bấm **Cho phép**.
+5. Nếu đóng hàng tại một chỗ cố định, có thể điền sẵn **Địa chỉ cố định** trong Cài đặt. Địa chỉ đó sẽ luôn hiện trên video.
 
 **Không quét được mã:** vào **Cài đặt → Kiểm tra quét mã**, bật **Hiện mọi mã đọc được**, rồi đưa mã vào camera. Mã nào app đọc ra sẽ hiện thành thông báo, và trong Cài đặt có danh sách các mã đọc gần đây (mã vận đơn / seri / bỏ qua). Chụp màn hình phần này gửi người hỗ trợ.
 

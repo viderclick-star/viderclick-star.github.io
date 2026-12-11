@@ -1,5 +1,5 @@
 {
-  "version": "2.3",
+  "version": "2.4",
   "date": "2026-12-11",
-  "notes": "Sửa giờ bị nhanh vài phút, sửa lỗi không quét được mã, ô nhập seri mới, bấm chip GPS để xin lại quyền vị trí, thêm Kiểm tra quét mã."
+  "notes": "Thông báo định vị chỉ đúng chỗ cần mở: quyền Vị trí của trang app trong Chrome."
 }
