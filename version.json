@@ -1,5 +1,5 @@
 {
-  "version": "2.6",
+  "version": "2.7",
   "date": "2026-12-11",
-  "notes": "Nút Quét seri mới: zoom camera, đọc mã vạch nét cao và đọc chữ S/N trên tem – quét được seri loa Harman Kardon."
+  "notes": "Quét seri chỉ đọc dãy chữ số trên tem (VD FC0005-0804994), tự sửa ký tự nhận nhầm, thêm nút Chụp bằng máy ảnh."
 }

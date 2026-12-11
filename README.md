@@ -11,7 +11,9 @@ App chạy trên trình duyệt điện thoại (Chrome trên Android, Safari tr
 - Mã vận đơn hiện to trên video. **Tên file video chính là mã vận đơn Shopee**, ví dụ `SPXVN064812345678.mp4`. Nếu quay lại cùng một đơn, file sau tự thêm đuôi `_2`, `_3`, nên không ghi đè file cũ. Mặc định app chỉ cho quay khi đã có mã (tắt được trong Cài đặt).
 - Tên shop/chủ shop in trên video.
 - **Số seri sản phẩm:** dưới ô mã vận đơn có ô **Nhập số seri** và nút **Quét seri** (biểu tượng mã vạch màu xanh).
-  - **Quét seri:** bấm nút, một khung ngắm xanh hiện ra, camera tự phóng to. Đưa tem S/N (cả mã vạch lẫn dòng chữ "S/N: …") vào khung và giữ yên 1–2 giây. App đọc mã vạch ở độ phân giải gốc; khi không quay, app chụp thêm ảnh nét cao, đồng thời **đọc dòng chữ in trên tem** (OCR). Seri chỉ được nhận khi đọc ra giống nhau 2 lần, hoặc mã vạch và chữ khớp nhau. Lần đầu dùng, app tải bộ đọc chữ khoảng 6 MB, nên dùng Wi-Fi.
+  - **Quét seri:** bấm nút, khung ngắm xanh hiện ra và camera hơi phóng to. Đưa **dòng chữ "S/N: …"** trên tem vào khung, giữ yên 1–2 giây. App **đọc dãy chữ số** (không cần mã vạch), tự sửa các ký tự hay nhận nhầm (O↔0, S↔5, B↔8…). Seri được nhận khi đọc ra giống nhau 2 lần. Dưới khung có dòng "Đang đọc: …" cho biết app đang thấy chữ gì.
+  - **Chụp bằng máy ảnh** (nút trong khung xanh, chỉ dùng khi không quay): mở ứng dụng máy ảnh của điện thoại. Chụp rõ dòng S/N (tem dán ngang hay dọc đều được), app đọc dãy số trên ảnh và thêm seri. Đây là cách chắc chắn nhất.
+  - Lần đầu dùng, app tải bộ đọc chữ khoảng 6 MB, nên dùng Wi-Fi.
   - **Gõ tay:** gõ dãy số rồi bấm **Thêm**.
   - Seri hiện ngay trên màn hình và trên video. Gõ hay quét trước hoặc sau khi quét phiếu đều được. Một đơn thêm được nhiều seri; bấm ✕ trên thẻ seri để xoá.
 - Khung thông tin trên video gọn ở góc dưới trái, chiếm khoảng 1/4 khung hình: mã vận đơn, giờ, ngày, thứ, shop, seri, toạ độ, địa chỉ. Góc trên phải có chữ REC nhỏ.
@@ -129,7 +131,7 @@ Gửi video gốc (file trên Drive, không cắt, không chỉnh sửa) kèm c�
 
 **Không quét được mã:** vào **Cài đặt → Kiểm tra quét mã**, bật **Hiện mọi mã đọc được**, rồi đưa mã vào camera. Mã nào app đọc ra sẽ hiện thành thông báo, và trong Cài đặt có danh sách các mã đọc gần đây (mã vận đơn / seri / bỏ qua). Chụp màn hình phần này gửi người hỗ trợ.
 
-**Không quét được seri:** bấm **Quét seri**, đưa cả dòng chữ "S/N: …" vào khung xanh, đủ sáng, không loá. Nếu vẫn không được thì gõ số vào ô **Nhập số seri** rồi bấm **Thêm**.
+**Không quét được seri:** bấm **Quét seri** rồi bấm **Chụp bằng máy ảnh**, chụp gần, rõ dòng chữ S/N, đủ sáng, không loá. Nếu vẫn không được thì gõ số vào ô **Nhập số seri** rồi bấm **Thêm**.
 
 ## Lưu ý
 

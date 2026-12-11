@@ -70,7 +70,8 @@ button.chip{cursor:pointer}
 .fbtn.on{background:var(--yel);color:#111}
 #serialBox{position:absolute;display:none;border:3px solid #22d3ee;border-radius:12px;box-shadow:0 0 0 9999px rgba(0,0,0,.35);z-index:4;pointer-events:none}
 #serialBox span{position:absolute;left:50%;bottom:calc(100% + 10px);transform:translateX(-50%);white-space:nowrap;background:rgba(8,47,73,.92);color:#a5f3fc;font-weight:700;font-size:14px;padding:6px 12px;border-radius:99px}
-#serialBox button{position:absolute;left:50%;top:calc(100% + 10px);transform:translateX(-50%);pointer-events:auto;background:#334155}
+#serialBtns{position:absolute;left:50%;top:calc(100% + 10px);transform:translateX(-50%);display:flex;gap:8px;pointer-events:auto;white-space:nowrap}
+#serialRaw{position:absolute;left:0;right:0;top:calc(100% + 62px);text-align:center;font-style:normal;font-size:12px;color:#a5f3fc;text-shadow:0 1px 2px #000;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .scanning #scanBox{display:none!important}
 #flashFx{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:6}
 #flashFx.go{animation:fx .35s ease-out}@keyframes fx{from{opacity:.85}to{opacity:0}}
@@ -153,7 +154,8 @@ code{background:#24262b;padding:1px 5px;border-radius:5px;overflow-wrap:anywhere
     <div id="scanBox"></div>
     <div id="toast"></div>
     <div id="flashFx"></div>
-    <div id="serialBox"><span id="serialHint">Đưa tem S/N vào khung xanh</span><button class="btn sm" id="btnSerialStop" type="button">Huỷ</button></div>
+    <div id="serialBox"><span id="serialHint">Đưa dòng chữ S/N vào khung xanh</span><div id="serialBtns"><button class="btn sm" id="btnSerialPhoto" type="button" style="background:#0e7490"><svg class="ic"><use href="#i-cam"/></svg>Chụp bằng máy ảnh</button><button class="btn sm" id="btnSerialStop" type="button" style="background:#334155">Huỷ</button></div><em id="serialRaw"></em></div>
+    <input type="file" id="serialFile" accept="image/*" capture="environment" hidden>
     <button class="fbtn" id="btnTorch" type="button" aria-label="Đèn"><svg class="ic"><use href="#i-torch"/></svg></button>
     <div id="updBar"><span><b id="updTxt">Có phiên bản mới</b><small id="updNotes"></small></span><button class="btn sm" id="btnUpdate" type="button">Cập nhật</button><button class="icon" id="btnUpdLater" type="button" aria-label="Để sau" style="width:34px;height:34px"><svg class="ic"><use href="#i-x"/></svg></button></div>
     <div id="loginBar"><span>Phiên Google Drive đã hết hạn – video đang chờ tải lên.</span><button class="btn sm" id="btnRelogin" type="button">Đăng nhập lại</button></div>
@@ -828,7 +830,7 @@ async function setZoom(on) {
   let caps = {}; try { caps = vtrack.getCapabilities ? vtrack.getCapabilities() : {}; } catch {}
   if (!caps.zoom) return false;
   try {
-    if (on) { const s = vtrack.getSettings ? vtrack.getSettings() : {}; sMode.zoomPrev = s.zoom || caps.zoom.min || 1; await vtrack.applyConstraints({advanced: [{zoom: Math.min(caps.zoom.max, Math.max(caps.zoom.min, 2))}]}); return true; }
+    if (on) { const s = vtrack.getSettings ? vtrack.getSettings() : {}; sMode.zoomPrev = s.zoom || caps.zoom.min || 1; await vtrack.applyConstraints({advanced: [{zoom: Math.min(caps.zoom.max, Math.max(caps.zoom.min, 1.6))}]}); return true; }
     if (sMode.zoomPrev != null) await vtrack.applyConstraints({advanced: [{zoom: sMode.zoomPrev}]});
   } catch {}
   return false;
@@ -867,77 +869,113 @@ function prepOCR(c, r, targetH) {
   sctx3.drawImage(c, r.x, r.y, r.w, r.h, 0, 0, sc3.width, sc3.height); sctx3.filter = 'none';
   return sc3;
 }
+// Đọc số seri từ chữ OCR. Ưu tiên mẫu seri Harman/JBL: 2 chữ + 4 số - 7 số (VD FC0005-0804994),
+// tự sửa các ký tự hay bị nhận nhầm (O↔0, I/L↔1, S↔5, B↔8, Z↔2, G↔6).
+const TO_D = {O: '0', Q: '0', D: '0', U: '0', I: '1', L: '1', T: '1', J: '1', Z: '2', S: '5', B: '8', G: '6', A: '4'};
+const TO_L = {'0': 'O', '1': 'I', '2': 'Z', '5': 'S', '6': 'G', '8': 'B'};
+const digitsOf = s => s.split('').map(ch => /\d/.test(ch) ? ch : (TO_D[ch] || '?')).join('');
 function parseSN(t) {
-  const s = String(t || '').toUpperCase().replace(/[^A-Z0-9\-:\/\s]/g, ' ');
-  const m = s.match(/S\s*\/?\s*N\s*[:.]?\s*([A-Z0-9][A-Z0-9-]{5,31})/);
-  let c = m ? m[1] : null;
-  if (!c) { const toks = s.split(/\s+/).filter(x => /^[A-Z0-9][A-Z0-9-]{5,31}$/.test(x) && /\d/.test(x) && /[A-Z]/.test(x)); c = toks.sort((a, b) => b.length - a.length)[0] || null; }
-  if (!c) return null; c = c.replace(/-+$/, '');
-  return isSerial(c) && !isTracking(c) ? c : null;
+  const s = String(t || '').toUpperCase().replace(/[—–_~=]/g, '-').replace(/[^A-Z0-9\-:\/\s]/g, ' ');
+  const re = /([A-Z0-9]{2})\s?([0-9OQDUILTJZSBGA]{4})\s?-\s?([0-9OQDUILTJZSBGA](?:\s?[0-9OQDUILTJZSBGA]){6})/g;
+  let m;
+  while ((m = re.exec(s))) {
+    const a = m[1].split('').map(ch => /\d/.test(ch) ? (TO_L[ch] || ch) : ch).join('');
+    const b = digitsOf(m[2]), c = digitsOf(m[3].replace(/\s/g, ''));
+    if (/^[A-Z]{2}$/.test(a) && /^\d{4}$/.test(b) && /^\d{7}$/.test(c)) return {sn: `${a}${b}-${c}`, strict: true};
+  }
+  // Mẫu chung cho hãng khác: chữ đứng sau "S/N"
+  const g = s.match(/S\s*\/?\s*N\s*[:.]?\s*([A-Z0-9][A-Z0-9-]{5,31})/);
+  if (g) { const c = g[1].replace(/-+$/, ''); if (isSerial(c) && !isTracking(c)) return {sn: c, strict: false}; }
+  return null;
 }
+let ocrRaw = '';
 async function ocrSerial(c) {
   const w = ocrWorker; if (!w || ocrBusy) return null;
   ocrBusy = true;
   try {
-    const st = findSticker(c), out = [];
-    const regions = st ? [{r: {x: st.x, y: st.y + st.h * 0.5, w: st.w, h: st.h * 0.5}, psm: '7'}, {r: st, psm: '6'}] : [{r: {x: 0, y: 0, w: c.width, h: c.height}, psm: '6'}];
-    for (const g of regions) {
-      if (g.r.w < 20 || g.r.h < 8) continue;
-      const img = prepOCR(c, g.r, g.psm === '7' ? 64 : 160);
-      await w.setParameters({tessedit_pageseg_mode: g.psm});
+    const st = findSticker(c), jobs = [];
+    if (st) { jobs.push({r: {x: st.x, y: st.y + st.h * 0.45, w: st.w, h: st.h * 0.55}, psm: '7', th: 56}); jobs.push({r: st, psm: '6', th: 150}); }
+    jobs.push({r: {x: 0, y: 0, w: c.width, h: c.height}, psm: '11', th: Math.min(c.height * 1.6, 600)});
+    for (const j of jobs) {
+      if (j.r.w < 20 || j.r.h < 8) continue;
+      const img = prepOCR(c, j.r, j.th);
+      await w.setParameters({tessedit_pageseg_mode: j.psm});
       const {data} = await w.recognize(img);
-      const sn = parseSN(data.text);
-      if (sn) out.push(sn);
-      if (sn && /S\s*\/?\s*N/.test(String(data.text).toUpperCase())) break;
+      const txt = String(data.text || '').replace(/\s+/g, ' ').trim();
+      if (txt) ocrRaw = txt;
+      const r = parseSN(txt);
+      if (r) return r;
     }
-    return out.sort((a, b) => b.length - a.length)[0] || null;
+    return null;
   } catch (e) { console.warn('ocr', e); return null; } finally { ocrBusy = false; }
 }
-async function barcodeSerials(c) {
-  const res = [];
-  for (const d of [detector, detector2]) { if (!d) continue; try { for (const b of await d.detect(c)) res.push(clean(b.rawValue)); } catch {} }
-  return [...new Set(res)].filter(t => /^[A-Z0-9-]{6,40}$/.test(t) && !isTracking(t) && isSerial(t));
+function showRaw() { const el = $('serialRaw'); if (el) el.textContent = ocrRaw ? 'Đang đọc: ' + ocrRaw.slice(0, 60) : ''; }
+// Nhận seri khi cùng một kết quả được đọc 2 lần (ở bất kỳ lần thử nào trong phiên quét)
+function vote(r, weight) {
+  if (!r) return null;
+  const n = (sMode.votes.get(r.sn) || 0) + weight; sMode.votes.set(r.sn, n);
+  return n >= 2 ? r.sn : null;
 }
 async function serialAttempt() {
-  // 1) mã vạch + chữ trên khung hình video (độ phân giải gốc của camera)
-  let c = grabBand(vid, vid.videoWidth, vid.videoHeight, 1400);
-  const bars = await barcodeSerials(c);
-  for (const b of bars) { sMode.bars.add(b); if (confirmed('ser:' + b, false)) return b; }
-  const o = await ocrSerial(c);
-  const pick = t => {
-    if (!t) return null;
-    if (sMode.bars.has(t)) return t;
-    if (sMode.ocrPrev === t) return t;
-    if (sMode.ocrPrev && t.startsWith(sMode.ocrPrev)) { sMode.ocrPrev = t; return null; }
-    if (!(sMode.ocrPrev && sMode.ocrPrev.startsWith(t))) sMode.ocrPrev = t;
-    return null;
-  };
-  let r = pick(o); if (r) return r;
-  // 2) chụp ảnh độ phân giải cao (chỉ khi không quay để không làm gián đoạn video)
-  if (!recording && !sMode.photoTried && window.ImageCapture && Date.now() - sMode.t0 > 2500) {
+  const c = grabBand(vid, vid.videoWidth, vid.videoHeight, 1600);
+  let got = vote(await ocrSerial(c), 1); showRaw();
+  if (got) return got;
+  // Chụp ảnh độ phân giải cao (chỉ khi không quay) rồi đọc lại
+  if (!recording && !sMode.photoTried && window.ImageCapture && Date.now() - sMode.t0 > 3000) {
     sMode.photoTried = true; $('serialHint').textContent = 'Đang chụp ảnh nét cao…';
     try {
       const ic = new ImageCapture(vtrack); let bl;
       try { bl = await withTimeout(ic.takePhoto({fillLightMode: 'off'}), 4000); } catch { bl = await withTimeout(ic.takePhoto(), 4000); }
       const bm = await createImageBitmap(bl);
-      c = grabBand(bm, bm.width, bm.height, 2600); if (bm.close) bm.close();
-      const pb = await barcodeSerials(c);
-      const po = await ocrSerial(c);
-      for (const b of pb) { sMode.bars.add(b); if (b === po || confirmed('ser:' + b, false)) return b; }
-      r = pick(po); if (r) return r;
+      const pc = grabBand(bm, bm.width, bm.height, 2000); if (bm.close) bm.close();
+      got = vote(await ocrSerial(pc), 1); showRaw();
+      if (got) return got;
     } catch {}
-    $('serialHint').textContent = 'Đưa tem S/N vào khung xanh';
+    $('serialHint').textContent = 'Đưa dòng chữ S/N vào khung xanh';
   }
   return null;
 }
+// Chụp bằng ứng dụng máy ảnh của điện thoại (lấy nét tự động, ảnh nét nhất) rồi đọc dãy số trên ảnh
+async function readSerialFromFile(file) {
+  if (!file) return;
+  toast('Đang đọc số seri trên ảnh…', 4000);
+  const w = await loadOCR(); if (!w) { toast('Không tải được bộ đọc chữ – kiểm tra mạng rồi thử lại', 4000); return; }
+  try {
+    const bm = await createImageBitmap(file);
+    const k = Math.min(1, 2000 / Math.max(bm.width, bm.height));
+    sc2.width = Math.round(bm.width * k); sc2.height = Math.round(bm.height * k);
+    sctx2.imageSmoothingQuality = 'high'; sctx2.drawImage(bm, 0, 0, sc2.width, sc2.height); if (bm.close) bm.close();
+    let r = await ocrSerial(sc2);
+    // Tem dán dọc: thử xoay ảnh 90° và 270°
+    for (const deg of [90, 270]) {
+      if (r) break;
+      const t = document.createElement('canvas'); t.width = sc2.height; t.height = sc2.width;
+      const tc = t.getContext('2d'); tc.translate(t.width / 2, t.height / 2); tc.rotate(deg * Math.PI / 180); tc.drawImage(sc2, -sc2.width / 2, -sc2.height / 2);
+      sc2.width = t.width; sc2.height = t.height; sctx2.drawImage(t, 0, 0);
+      r = await ocrSerial(sc2);
+    }
+    if (r) {
+      if (serials.includes(r.sn)) toast('Seri này đã có: ' + r.sn);
+      else if (r.strict) addSerial(r.sn, false);
+      else { $('serialInput').value = r.sn; toast('Đọc được: ' + r.sn + ' – kiểm tra rồi bấm Thêm', 5000); }
+    } else {
+      toast('Chưa đọc được dãy số' + (ocrRaw ? ' (đọc ra: ' + ocrRaw.slice(0, 40) + ')' : '') + '. Chụp gần hơn, rõ dòng S/N, hoặc gõ tay.', 6000);
+    }
+  } catch (e) { toast('Không đọc được ảnh'); }
+}
+$('serialFile').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; readSerialFromFile(f); });
+$('btnSerialPhoto').onclick = () => {
+  if (recording) { toast('Đang quay video – dùng khung xanh để đọc, hoặc dừng quay rồi chụp', 3500); return; }
+  stopSerialScan(); $('serialFile').click();
+};
 async function startSerialScan() {
   if (sMode) { stopSerialScan(); return; }
   if (!stream) { toast('Bấm Bật camera trước'); return; }
-  sMode = {t0: Date.now(), until: Date.now() + 20000, bars: new Set(), ocrPrev: '', photoTried: false, zoomPrev: null};
+  sMode = {t0: Date.now(), until: Date.now() + 25000, votes: new Map(), photoTried: false, zoomPrev: null}; ocrRaw = ''; showRaw();
   document.body.classList.add('scanning'); $('btnSerialScan').style.background = '#22d3ee'; $('btnSerialScan').style.color = '#082f49';
-  $('serialHint').textContent = 'Đưa tem S/N vào khung xanh'; placeSerialBox();
+  $('serialHint').textContent = 'Đưa dòng chữ S/N vào khung xanh'; placeSerialBox();
   const zoomed = await setZoom(true);
-  if (!ocrWorker) { $('serialHint').textContent = 'Đang tải bộ đọc chữ (lần đầu ~6 MB)…'; loadOCR().then(w => { if (sMode) $('serialHint').textContent = w ? 'Đưa tem S/N vào khung xanh' : 'Không tải được bộ đọc chữ – chỉ đọc mã vạch'; }); }
+  if (!ocrWorker) { $('serialHint').textContent = 'Đang tải bộ đọc chữ (lần đầu ~6 MB)…'; loadOCR().then(w => { if (sMode) $('serialHint').textContent = w ? 'Đưa dòng chữ S/N vào khung xanh' : 'Không tải được bộ đọc chữ – kiểm tra mạng'; }); }
   const me = sMode;
   while (sMode === me && Date.now() < me.until) {
     let found = null;
@@ -950,7 +988,7 @@ async function startSerialScan() {
     }
     await sleep(150);
   }
-  if (sMode === me) { stopSerialScan(); toast(zoomed ? 'Chưa đọc được seri – giữ máy yên, đủ sáng, hoặc gõ tay' : 'Chưa đọc được seri – đưa máy lại gần tem hơn (15 cm), đủ sáng, hoặc gõ tay', 4000); }
+  if (sMode === me) { stopSerialScan(); toast('Chưa đọc được dãy số – thử nút "Chụp bằng máy ảnh" trong khung xanh, hoặc gõ tay' + (ocrRaw ? ' (đọc ra: ' + ocrRaw.slice(0, 40) + ')' : ''), 6000); }
 }
 function stopSerialScan() {
   if (!sMode) return;
@@ -1296,7 +1334,7 @@ $('btnUpAll').onclick = async () => {
 document.querySelectorAll('.ovl').forEach(o => o.addEventListener('click', e => { if (e.target === o) o.classList.remove('on'); }));
 
 /* ---------------- Cập nhật phiên bản ---------------- */
-const APP_VERSION = '2.6';
+const APP_VERSION = '2.7';
 const verNum = v => String(v).split('.').map(n => parseInt(n, 10) || 0);
 function newer(a, b) { const x = verNum(a), y = verNum(b); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let latest = null, updDismissed = '';
