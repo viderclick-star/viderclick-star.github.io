@@ -135,7 +135,7 @@ code{background:#24262b;padding:1px 5px;border-radius:5px;overflow-wrap:anywhere
   <header class="top">
     <div class="brand"><span class="logo"><svg class="ic"><use href="#i-box"/></svg></span><span id="brandName">Camera Đóng Hàng</span></div>
     <button id="chipTime" class="chip warn" type="button"><svg class="ic"><use href="#i-clock"/></svg><b id="timeTxt" style="font-weight:inherit">…</b></button>
-    <span id="chipGps" class="chip"><svg class="ic"><use href="#i-pin"/></svg><b id="gpsTxt" style="font-weight:inherit">GPS</b></span>
+    <button id="chipGps" class="chip" type="button"><svg class="ic"><use href="#i-pin"/></svg><b id="gpsTxt" style="font-weight:inherit">GPS</b></button>
     <button id="chipDrive" class="chip" type="button"><svg class="ic"><use href="#i-cloud"/></svg><b id="driveTxt" style="font-weight:inherit">Drive</b></button>
     <button id="btnSettings" class="icon" type="button" aria-label="Cài đặt"><svg class="ic"><use href="#i-gear"/></svg></button>
   </header>
@@ -197,6 +197,11 @@ code{background:#24262b;padding:1px 5px;border-radius:5px;overflow-wrap:anywhere
         <div class="row"><label for="sReqSync">Chỉ quay/chụp khi đã có giờ chuẩn<small>App lấy giờ từ máy chủ (cần mạng). Giờ in trên hình không chỉnh tay được.</small></label><input type="checkbox" class="sw" id="sReqSync"></div>
       </div>
 
+      <div class="grp"><h3>Kiểm tra quét mã</h3>
+        <div class="syncinfo" id="scanDiag"></div>
+        <div class="row"><label for="sScanDebug">Hiện mọi mã đọc được<small>Bật khi quét không được, để xem app đọc ra mã gì</small></label><input type="checkbox" class="sw" id="sScanDebug"></div>
+      </div>
+
       <div class="grp"><h3>Quét mã vận đơn</h3>
         <div class="row"><label for="sAutoRec">Tự quay khi quét được mã<small>Quét mã xong là bắt đầu quay ngay</small></label><input type="checkbox" class="sw" id="sAutoRec"></div>
         <div class="row"><label for="sAutoStop">Quét mã mới thì tự lưu video cũ<small>Dừng, lưu và quay tiếp đơn mới</small></label><input type="checkbox" class="sw" id="sAutoStop"></div>
@@ -236,6 +241,17 @@ code{background:#24262b;padding:1px 5px;border-radius:5px;overflow-wrap:anywhere
         <div class="verrow"><span>Đang dùng: <b id="verNow"></b><br><small id="verState" style="color:var(--mute)"></small></span><button class="btn sm ghost" id="btnCheckUpd" type="button">Kiểm tra cập nhật</button></div>
         <small style="color:var(--mute)">Dữ liệu cài đặt chỉ lưu trên máy này. Video chưa tải lên vẫn được giữ nguyên khi cập nhật.</small>
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- Nhập seri bằng tay -->
+<div class="ovl" id="dlgSerial">
+  <div class="sheet">
+    <header><h2>Nhập số seri</h2><button class="icon" id="btnSerialCancel" type="button" aria-label="Đóng"><svg class="ic"><use href="#i-x"/></svg></button></header>
+    <div class="body">
+      <label class="field"><span>Số seri in trên tem sản phẩm (VD: FC0005-0804994)</span><input id="serialIn" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done" style="text-transform:uppercase;font-weight:700;letter-spacing:.3px"></label>
+      <button class="btn" id="btnSerialOk" type="button" style="width:100%;margin-top:6px"><svg class="ic"><use href="#i-check"/></svg>Thêm seri</button>
     </div>
   </div>
 </div>
@@ -288,7 +304,8 @@ async function syncTime(show) {
         const r = await fetch(location.pathname + '?sync=' + Date.now() + i, {method: 'HEAD', cache: 'no-store'});
         const p1 = performance.now(), ds = r.headers.get('date');
         if (!ds || isNaN(Date.parse(ds))) continue;
-        const srv = Date.parse(ds) + (+r.headers.get('age') || 0) * 1000 + 500;
+        // Header Date của CDN (GitHub Pages/Fastly) là giờ lúc trả lời – KHÔNG cộng Age (lỗi bản 2.0–2.2 làm giờ nhanh vài phút)
+        const srv = Date.parse(ds) + 500;
         if (!best || p1 - p0 < best.rtt) best = {rtt: p1 - p0, srv, perf: (p0 + p1) / 2};
       } catch {}
     }
@@ -502,6 +519,7 @@ function loop() {
 
 /* ---------------- GPS + địa chỉ ---------------- */
 let geo = null, geoErr = '', addr = '', geoWatch = null, lastAddrAt = 0, lastAddrPos = null;
+let geoDenied = false;
 function startGeo() {
   if (geoWatch !== null) { navigator.geolocation.clearWatch(geoWatch); geoWatch = null; }
   const chip = $('chipGps');
@@ -514,9 +532,16 @@ function startGeo() {
     lookupAddr();
   }, e => {
     geoErr = e.code === 1 ? 'Chưa cho phép định vị' : 'Không lấy được vị trí';
+    geoDenied = e.code === 1;
     chip.className = 'chip err'; $('gpsTxt').textContent = 'Lỗi';
   }, {enableHighAccuracy: true, maximumAge: 15000, timeout: 30000});
 }
+$('chipGps').onclick = () => {
+  if (geoDenied) toast('Chưa có quyền Vị trí: vào Cài đặt điện thoại → Ứng dụng → Chrome → Quyền → Vị trí → Cho phép, rồi mở lại app', 6000);
+  else if (geo) toast(`Vị trí ±${Math.round(geo.accuracy)}m${addr ? ' · ' + addr.slice(0, 60) : ''}`, 3500);
+  else toast('Đang lấy vị trí…');
+  geoDenied = false; startGeo();
+};
 function distM(a, b) {
   const R = 6371e3, r = x => x * Math.PI / 180, dLa = r(b.latitude - a.latitude), dLo = r(b.longitude - a.longitude);
   const h = Math.sin(dLa/2)**2 + Math.cos(r(a.latitude)) * Math.cos(r(b.latitude)) * Math.sin(dLo/2)**2;
@@ -536,7 +561,7 @@ async function lookupAddr() {
 }
 
 /* ---------------- Quét mã ---------------- */
-let scanPass = 0, scanOn = true, detector = null, detector2 = null, scanBusy = false, scanKind = '';
+let scanFrames = 0, scanErr = '', reads = [], scanPass = 0, scanOn = true, detector = null, detector2 = null, scanBusy = false, scanKind = '';
 const sc = document.createElement('canvas'), sctx = sc.getContext('2d', {willReadFrequently: true});
 async function initScanner() {
   const want = ['qr_code', 'code_128', 'code_39', 'code_93', 'itf', 'data_matrix'];
@@ -573,17 +598,35 @@ async function scanTick() {
     const k = pass === 2 ? Math.min(2, 1400 / r.w) : Math.min(1, 1600 / Math.max(r.w, r.h));
     sc.width = Math.round(r.w * k); sc.height = Math.round(r.h * k);
     sctx.drawImage(vid, r.x, r.y, r.w, r.h, 0, 0, sc.width, sc.height);
-    const conv = r => r.map(b => ({text: b.rawValue, qr: /qr|matrix/.test(b.format)}));
-    let found = conv(await detector.detect(sc));
+    const conv = (r, src) => r.map(b => ({text: b.rawValue, qr: /qr|matrix/.test(b.format), fmt: b.format, src}));
+    let found = [];
+    try { found = conv(await detector.detect(sc), scanKind === 'wasm' ? 'zxing' : 'chrome'); } catch (e) { scanErr = 'Bộ 1: ' + (e && e.message || e); }
     // Bộ thứ nhất không thấy gì mới (chỉ thấy lại mã vận đơn đang dùng) → thử thêm zxing-cpp trên cùng khung hình
     if (detector2 && found.every(f => clean(f.text) === curCode)) {
-      const more = conv(await detector2.detect(sc)).filter(m => !found.some(f => f.text === m.text));
-      found = found.concat(more);
+      try { const more = conv(await detector2.detect(sc), 'zxing').filter(m => !found.some(f => f.text === m.text)); found = found.concat(more); }
+      catch (e) { scanErr = 'Bộ 2: ' + (e && e.message || e); }
     }
-    if (found.length) handleCodes(found);
+    scanFrames++;
+    if (found.length) { noteReads(found); handleCodes(found); }
   } catch {} finally { scanBusy = false; }
 }
 setInterval(scanTick, 250);
+// Chế độ kiểm tra quét mã: ghi lại các mã đọc được gần nhất
+function noteReads(found) {
+  for (const f of found) {
+    const t = clean(f.text), old = reads.find(r => r.text === t);
+    if (old) { old.n++; old.at = Date.now(); continue; }
+    reads.unshift({text: t, fmt: f.fmt, src: f.src, n: 1, at: Date.now()}); reads.length = Math.min(reads.length, 8);
+    if (cfg.scanDebug) toast(`Đọc được (${f.src}, ${f.fmt}): ${t}`, 2200);
+  }
+  paintDiag();
+}
+function paintDiag() {
+  const d = $('scanDiag'); if (!d || !$('dlgSet').classList.contains('on')) return;
+  const kind = {native: 'Chrome', 'native+wasm': 'Chrome + zxing-cpp', wasm: 'zxing-cpp'}[scanKind] || 'chưa bật (bấm Bật camera)';
+  d.innerHTML = `Bộ đọc: <b>${esc(kind)}</b> · đã quét ${scanFrames} khung hình${scanErr ? `<br><span style="color:#fca5a5">Lỗi: ${esc(scanErr.slice(0, 120))}</span>` : ''}` +
+    (reads.length ? '<br>Mã đọc được gần đây:<br>' + reads.map(r => `• <b>${esc(r.text)}</b> <span style="color:var(--mute)">(${esc(r.fmt || '')}, ${esc(r.src)}, ${r.n} lần) – ${isTracking(r.text) ? 'mã vận đơn' : isSerial(r.text) ? 'seri' : 'bỏ qua'}</span>`).join('<br>') : '<br>Chưa đọc được mã nào.');
+}
 
 const clean = c => String(c || '').trim().toUpperCase().replace(/\s+/g, '');
 function codeRe() { try { return new RegExp(cfg.regex || DEF.regex); } catch { return new RegExp(DEF.regex); } }
@@ -665,14 +708,19 @@ $('code').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blu
 $('btnClearCode').onclick = () => { setCode(''); lastSeen = ''; };
 $('btnAddSerial').onclick = () => {
   if (!curCode) { toast('Hãy quét hoặc nhập mã vận đơn trước', 2600); return; }
-  let v = '';
-  try { v = prompt('Nhập số seri sản phẩm (VD: FC0005-0804994)') || ''; } catch {}
-  v = clean(v);
-  if (!v) return;
+  $('serialIn').value = ''; $('dlgSerial').classList.add('on'); setTimeout(() => $('serialIn').focus(), 100);
+};
+function submitSerial() {
+  const v = clean($('serialIn').value);
+  if (!v) { $('dlgSerial').classList.remove('on'); return; }
   if (!/^[A-Z0-9-]{4,40}$/.test(v)) { toast('Seri chỉ gồm chữ, số và dấu -'); return; }
+  $('dlgSerial').classList.remove('on');
   if (serials.includes(v)) { toast('Seri này đã có'); return; }
   addSerial(v);
-};
+}
+$('btnSerialOk').onclick = submitSerial;
+$('btnSerialCancel').onclick = () => $('dlgSerial').classList.remove('on');
+$('serialIn').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); submitSerial(); } });
 $('serialRow').addEventListener('click', e => { const b = e.target.closest('.schip'); if (!b) return; serials.splice(+b.dataset.i, 1); renderSerials(); });
 $('btnScan').onclick = () => { scanOn = !scanOn; $('btnScan').classList.toggle('on', scanOn); placeScanBox(); toast(scanOn ? 'Đang bật quét mã' : 'Đã tắt quét mã'); };
 
@@ -1081,7 +1129,7 @@ $('btnUpAll').onclick = async () => {
 document.querySelectorAll('.ovl').forEach(o => o.addEventListener('click', e => { if (e.target === o) o.classList.remove('on'); }));
 
 /* ---------------- Cập nhật phiên bản ---------------- */
-const APP_VERSION = '2.2';
+const APP_VERSION = '2.3';
 const verNum = v => String(v).split('.').map(n => parseInt(n, 10) || 0);
 function newer(a, b) { const x = verNum(a), y = verNum(b); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let latest = null, updDismissed = '';
@@ -1122,12 +1170,12 @@ setInterval(() => checkUpdate(false), 30 * 60e3);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkUpdate(false); });
 
 /* ---------------- Màn hình cài đặt ---------------- */
-const F = {sShop: 'shop', sGps: 'gps', sAddr: 'addr', sAddrFixed: 'addrFixed', sAutoRec: 'autoRec', sAutoStop: 'autoStop', sReq: 'requireCode', sBeep: 'beep', sRegex: 'regex', sRes: 'res', sBitrate: 'bitrate', sMax: 'maxMin', sClient: 'clientId', sFolder: 'folder', sDay: 'dayFolder', sAutoUp: 'autoUp', sLocal: 'keepLocal', sSerialOn: 'serialOn', sSerialRe: 'serialRe', sSheet: 'sheetOn', sShare: 'shareLink', sReqSync: 'reqSync'};
+const F = {sShop: 'shop', sGps: 'gps', sAddr: 'addr', sAddrFixed: 'addrFixed', sAutoRec: 'autoRec', sAutoStop: 'autoStop', sReq: 'requireCode', sBeep: 'beep', sRegex: 'regex', sRes: 'res', sBitrate: 'bitrate', sMax: 'maxMin', sClient: 'clientId', sFolder: 'folder', sDay: 'dayFolder', sAutoUp: 'autoUp', sLocal: 'keepLocal', sSerialOn: 'serialOn', sSerialRe: 'serialRe', sSheet: 'sheetOn', sShare: 'shareLink', sReqSync: 'reqSync', sScanDebug: 'scanDebug'};
 let clockTimer = null;
 function openSettings() {
   for (const [id, k] of Object.entries(F)) { const el = $(id); if (el.type === 'checkbox') el.checked = !!cfg[k]; else el.value = cfg[k]; }
   $('originHint').textContent = location.origin.startsWith('http') ? location.origin : 'https://ten-app.netlify.app';
-  $('dlgSet').classList.add('on'); paintTime();
+  $('dlgSet').classList.add('on'); paintTime(); paintDiag();
   clearInterval(clockTimer);
   clockTimer = setInterval(() => { const d = now(); $('clockPreview').textContent = `${fTime(d)}  ${WD[d.getDay()]}, ${fDate(d)}`; }, 250);
 }
