@@ -1,4 +1,4 @@
-const CACHE = 'cdh-v10';
+const CACHE = 'cdh-v11';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png',
   './barcode-detector.js', './zxing_reader.wasm'];
 self.addEventListener('install', e => {

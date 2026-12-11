@@ -157,6 +157,7 @@ code{background:#24262b;padding:1px 5px;border-radius:5px;overflow-wrap:anywhere
   <section class="codebar">
         <div class="codewrap"><svg class="ic"><use href="#i-scan"/></svg><input id="code" aria-label="Mã vận đơn" placeholder="Quét hoặc nhập mã vận đơn" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done"></div>
     <button class="icon" id="btnClearCode" type="button" aria-label="Xoá mã"><svg class="ic"><use href="#i-x"/></svg></button>
+    <button class="btn sm ghost" id="btnAddSerial" type="button" style="height:40px;padding:0 10px;color:#bae6fd">+ Seri</button>
   </section>
   <div class="serialrow" id="serialRow" hidden></div>
 
@@ -227,7 +228,7 @@ code{background:#24262b;padding:1px 5px;border-radius:5px;overflow-wrap:anywhere
           </ol>
         </details>
       </div>
-      <div class="grp" style="color:var(--mute);font-size:12px">Phiên bản 2.0 · Dữ liệu cài đặt chỉ lưu trên máy này.</div>
+      <div class="grp" style="color:var(--mute);font-size:12px">Phiên bản 2.1 · Dữ liệu cài đặt chỉ lưu trên máy này.</div>
     </div>
   </div>
 </div>
@@ -528,7 +529,7 @@ async function lookupAddr() {
 }
 
 /* ---------------- Quét mã ---------------- */
-let scanPass = 0, scanOn = true, detector = null, scanBusy = false, scanKind = '';
+let scanPass = 0, scanOn = true, detector = null, detector2 = null, scanBusy = false, scanKind = '';
 const sc = document.createElement('canvas'), sctx = sc.getContext('2d', {willReadFrequently: true});
 async function initScanner() {
   const want = ['qr_code', 'code_128', 'code_39', 'code_93', 'itf', 'data_matrix'];
@@ -536,17 +537,18 @@ async function initScanner() {
   if ('BarcodeDetector' in window) {
     try {
       const sup = await BarcodeDetector.getSupportedFormats();
-      if (sup.includes('qr_code') && sup.includes('code_128')) { detector = new BarcodeDetector({formats: want.filter(f => sup.includes(f))}); scanKind = 'native'; return; }
+      if (sup.includes('qr_code') && sup.includes('code_128')) { detector = new BarcodeDetector({formats: want.filter(f => sup.includes(f))}); scanKind = 'native'; }
     } catch {}
   }
-  // 2) zxing-cpp (WebAssembly) đi kèm app – dùng cho iPhone và máy không có bộ quét sẵn
+  // 2) zxing-cpp (WebAssembly) đi kèm app – đọc tốt mã vạch nhỏ, dán dọc, hơi mờ (tem seri loa).
+  //    Máy có bộ quét sẵn thì dùng zxing-cpp làm bộ đọc thứ hai; máy không có (iPhone) thì dùng làm bộ chính.
   if (window.BarcodeDetectionAPI && window.WebAssembly) {
     try {
       BarcodeDetectionAPI.setZXingModuleOverrides({locateFile: (path, prefix) => path.endsWith('.wasm') ? new URL('zxing_reader.wasm', location.href).href : prefix + path});
-      detector = new BarcodeDetectionAPI.BarcodeDetector({formats: want});
-      await detector.detect(new ImageData(8, 8));
-      scanKind = 'wasm';
-    } catch (e) { detector = null; console.warn("scanner init failed", e && e.message); }
+      const z = new BarcodeDetectionAPI.BarcodeDetector({formats: want});
+      await z.detect(new ImageData(8, 8));
+      if (detector) { detector2 = z; scanKind = 'native+wasm'; } else { detector = z; scanKind = 'wasm'; }
+    } catch (e) { console.warn('zxing init failed', e && e.message); }
   }
 }
 async function scanTick() {
@@ -564,7 +566,13 @@ async function scanTick() {
     const k = pass === 2 ? Math.min(2, 1400 / r.w) : Math.min(1, 1600 / Math.max(r.w, r.h));
     sc.width = Math.round(r.w * k); sc.height = Math.round(r.h * k);
     sctx.drawImage(vid, r.x, r.y, r.w, r.h, 0, 0, sc.width, sc.height);
-    const found = (await detector.detect(sc)).map(b => ({text: b.rawValue, qr: /qr|matrix/.test(b.format)}));
+    const conv = r => r.map(b => ({text: b.rawValue, qr: /qr|matrix/.test(b.format)}));
+    let found = conv(await detector.detect(sc));
+    // Bộ thứ nhất không thấy gì mới (chỉ thấy lại mã vận đơn đang dùng) → thử thêm zxing-cpp trên cùng khung hình
+    if (detector2 && found.every(f => clean(f.text) === curCode)) {
+      const more = conv(await detector2.detect(sc)).filter(m => !found.some(f => f.text === m.text));
+      found = found.concat(more);
+    }
     if (found.length) handleCodes(found);
   } catch {} finally { scanBusy = false; }
 }
@@ -608,13 +616,21 @@ function handleCodes(found) {
       return;
     }
   }
-  if (!cfg.serialOn || !curCode) return;
+  if (!cfg.serialOn) return;
+  if (!curCode) {
+    const s = list.find(f => !isTracking(f.text) && isSerial(f.text));
+    if (s) hint('need:' + s.text, `Đọc được seri ${s.text} – hãy quét mã vận đơn trước`);
+    return;
+  }
+  for (const f of list) if (!isTracking(f.text) && !isSerial(f.text) && f.text !== curCode && !serials.includes(f.text)) hint('skip:' + f.text, `Bỏ qua mã ${f.text} (không phải seri)`);
   for (const f of list) {
     if (isTracking(f.text)) continue;
     if (!isSerial(f.text) || serials.includes(f.text) || !confirmed(f.text, f.qr)) continue;
     addSerial(f.text);
   }
 }
+const hints = new Map();
+function hint(key, msg) { const t = Date.now(); if (t - (hints.get(key) || 0) < 8000) return; hints.set(key, t); toast(msg, 2600); }
 function addSerial(c) {
   serials.push(c);
   if (recording && recMeta && recMeta.serials !== serials) recMeta.serials = serials;
@@ -640,6 +656,16 @@ function setCode(c) { const n = clean(c); if (n !== curCode) { serials = []; ren
 $('code').addEventListener('change', e => { const c = clean(e.target.value); setCode(c); if (recording && recMeta && c && !recMeta.codes.includes(c)) recMeta.codes.push(c); });
 $('code').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
 $('btnClearCode').onclick = () => { setCode(''); lastSeen = ''; };
+$('btnAddSerial').onclick = () => {
+  if (!curCode) { toast('Hãy quét hoặc nhập mã vận đơn trước', 2600); return; }
+  let v = '';
+  try { v = prompt('Nhập số seri sản phẩm (VD: FC0005-0804994)') || ''; } catch {}
+  v = clean(v);
+  if (!v) return;
+  if (!/^[A-Z0-9-]{4,40}$/.test(v)) { toast('Seri chỉ gồm chữ, số và dấu -'); return; }
+  if (serials.includes(v)) { toast('Seri này đã có'); return; }
+  addSerial(v);
+};
 $('serialRow').addEventListener('click', e => { const b = e.target.closest('.schip'); if (!b) return; serials.splice(+b.dataset.i, 1); renderSerials(); });
 $('btnScan').onclick = () => { scanOn = !scanOn; $('btnScan').classList.toggle('on', scanOn); placeScanBox(); toast(scanOn ? 'Đang bật quét mã' : 'Đã tắt quét mã'); };
 
