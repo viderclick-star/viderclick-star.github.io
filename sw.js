@@ -1,5 +1,5 @@
-const CACHE = 'cdh-v3.6';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './barcode-detector.js', './zxing_reader.wasm'];
+const CACHE = 'cdh-v3.7';
+const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './barcode-detector.js', './zxing_reader.wasm', './ico/record.webp', './ico/video.webp', './ico/pack.webp', './ico/packed.webp', './ico/orders.webp', './ico/scan.webp', './ico/process.webp', './ico/ship.webp', './ico/track.webp', './ico/return.webp', './ico/cancel.webp', './ico/check.webp', './ico/library.webp', './ico/upload.webp', './ico/share.webp', './ico/sync.webp', './ico/settings.webp', './ico/account.webp', './ico/stats.webp', './ico/report.webp', './ico/bell.webp', './ico/qr.webp', './ico/storage.webp', './ico/trash.webp'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(SHELL.map(u => c.add(u).catch(() => {})))));
   self.skipWaiting();

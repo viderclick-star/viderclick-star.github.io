@@ -4,6 +4,8 @@ App chạy trên trình duyệt điện thoại (Chrome trên Android, Safari tr
 
 ## Tính năng
 
+- **Giao diện kiểu iOS mới:** nền đen, các thanh và thẻ bằng kính mờ, nút bo tròn, bảng **Cài đặt** và **Đã lưu** trượt lên với danh sách nhóm giống iPhone. Toàn bộ icon dùng bộ icon riêng của shop: Quay đóng hàng (logo), Thư viện video (Đã lưu), Quét mã đơn, Video đơn hàng (Tải video), Mã QR đơn (ô mã vận đơn), Kiểm tra hàng (quét seri), Thống kê (số video hôm nay), Tải lên video, Giao hàng, Đồng bộ (thẻ tải lên Drive), Báo cáo (Sổ), Chia sẻ video (Sao chép link), Lưu trữ (Tải về), Thùng rác (Xoá), Thông báo (bản mới), Hủy đơn (không có mã), Đã đóng (tìm thấy / đã lên Drive).
+
 - Quay video với ngày, giờ, thứ in trên hình, đồng hồ chạy từng giây giống camera timestamp.
 - Định vị GPS: in toạ độ, sai số và địa chỉ (tự đổi từ toạ độ, hoặc tự nhập địa chỉ cố định).
 - Quét mã vận đơn Shopee (SPX…) bằng camera, ưu tiên mã QR trên phiếu. Mã QR có cơ chế tự sửa lỗi nên luôn đọc đúng. Mã vạch in nhiệt dễ mờ nên chỉ được nhận khi đọc ra giống nhau 2 lần. App bỏ qua mã đơn hàng (VD `261211J3KCKQKQ`) và mã SPX sai định dạng. Cũng dùng được súng quét USB/Bluetooth.

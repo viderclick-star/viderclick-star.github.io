@@ -1,5 +1,5 @@
 {
-  "version": "3.6",
+  "version": "3.7",
   "date": "2026-12-12",
-  "notes": "Tìm theo mã vận đơn trong Đã lưu: hiện đúng video/ảnh của mã, link Drive ngắn gọn và nút Sao chép; báo khi mã không hợp lệ hoặc không có."
+  "notes": "Giao diện mới kiểu iOS (kính mờ, bo tròn, danh sách nhóm) với bộ icon riêng của shop; thêm thống kê video hôm nay trong Đã lưu."
 }

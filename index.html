@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
-<meta name="theme-color" content="#0b0b0c">
+<meta name="theme-color" content="#000000">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -179,6 +179,107 @@ code{background:#24262b;padding:1px 5px;border-radius:5px;overflow-wrap:anywhere
 .bar{height:4px;background:#24262b;border-radius:4px;margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:#3b82f6;width:0}
 .empty{color:var(--mute);text-align:center;padding:40px 0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ===== Giao diện kiểu iOS mới (kính mờ, bo tròn, danh sách nhóm) ===== */
+:root{--bg:#000;--panel:rgba(22,22,24,.82);--line:rgba(84,84,88,.55);--ink:#fff;--mute:#8e8e93;--acc:#0a84ff;--ok:#30d158;--warn:#ff9f0a;--err:#ff3b30;--yel:#ffd60a;--fill:rgba(118,118,128,.24);--fill2:rgba(118,118,128,.16);--glass:rgba(40,40,44,.55);--cell:#1c1c1e}
+html,body{font-family:-apple-system,"SF Pro Text","SF Pro Display",system-ui,"Segoe UI",Roboto,sans-serif;letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
+.glass,.chip,.fbtn,#toast,#updBar,#loginBar,#upCard,#recBanner,.controls,.codebar{-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%)}
+.ti{display:block;width:100%;height:100%;border-radius:23%;filter:drop-shadow(0 2px 6px rgba(0,80,200,.35));pointer-events:none;user-select:none}
+.mi{width:18px;height:18px;border-radius:5px;flex:none;display:inline-block;vertical-align:-4px}
+.ci{width:16px;height:16px;border-radius:4px;flex:none}
+.top{padding:8px 12px 6px;gap:6px}
+.logo{width:34px;height:34px;background:none;border-radius:0}
+.brand{font-size:17px;font-weight:700;letter-spacing:-.02em}
+.chip{background:var(--glass);border:.5px solid rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.08);padding:5px 10px 5px 7px;font-size:12.5px;color:#d1d1d6}
+.chip.ok{background:rgba(48,209,88,.16);color:#7ee2a0;border-color:rgba(48,209,88,.35)}.chip.warn{background:rgba(255,159,10,.16);color:#ffc266;border-color:rgba(255,159,10,.35)}.chip.err{background:rgba(255,69,58,.16);color:#ff8a80;border-color:rgba(255,69,58,.35)}
+.icon{background:var(--fill);border-radius:50%}
+#btnSettings{width:38px;height:38px;background:none;border-radius:0}
+.stage{border-radius:22px;margin:0 6px;box-shadow:0 0 0 .5px rgba(255,255,255,.08)}
+.rec .stage::after{border-radius:22px}
+#cover{background:radial-gradient(120% 80% at 50% 20%,#0b2a55 0%,#050a14 55%,#000 100%)}
+#cover .hero{width:96px;height:96px;margin:0 auto 18px}
+#cover h1{font-size:30px;font-weight:800;letter-spacing:-.03em}
+#cover p{color:#aeaeb2;font-size:15px}
+.btn{border-radius:999px;background:var(--acc);font-weight:600;letter-spacing:-.01em;box-shadow:0 6px 18px rgba(10,132,255,.28)}
+.btn.ghost{background:var(--fill);box-shadow:none;color:#fff}
+.btn.sm{border-radius:999px;height:36px}
+#toast{background:rgba(44,44,46,.72);border:.5px solid rgba(255,255,255,.16);border-radius:999px;padding:9px 16px;box-shadow:0 8px 30px rgba(0,0,0,.4)}
+#updBar,#loginBar,#upCard{border-radius:20px;border:.5px solid rgba(255,255,255,.16);box-shadow:0 10px 30px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08)}
+#updBar{background:rgba(20,60,36,.72)}#loginBar{background:rgba(70,46,8,.72)}
+#upCard{background:rgba(16,32,62,.72)}#upCard.pause{background:rgba(70,46,8,.78)}#upCard.done{background:rgba(10,56,30,.78)}
+#upCard .uc1 img{width:26px;height:26px;border-radius:7px;flex:none}
+#updBar img,#loginBar img{width:30px;height:30px;border-radius:8px;flex:none}
+.fbtn{background:var(--glass);border:.5px solid rgba(255,255,255,.18)}
+.fbtn.on{background:var(--yel);color:#000}
+#scanBox{border-color:rgba(255,214,10,.9);border-radius:18px}
+#scanBox::before{background:rgba(28,28,30,.7);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);color:#ffe28a}
+#scanBox::after{background:var(--acc);box-shadow:0 0 10px var(--acc)}
+.codebar{background:transparent;border-top:0;padding:8px 12px 0}
+.codebar+.codebar{padding-top:8px}
+#code,#serialInput{background:var(--fill2);border:.5px solid rgba(255,255,255,.1);border-radius:14px;height:46px}
+#code:focus{outline:2px solid var(--acc)}#serialInput:focus{outline:2px solid #64d2ff}
+.codewrap .mi{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:7px;pointer-events:none}
+#code,#serialInput{padding-left:46px}
+#btnSerialScan{width:46px!important;height:46px!important;background:none!important;padding:0;border-radius:0}
+#btnSerialAdd{height:46px!important;background:#0a84ff!important;border-radius:14px!important;padding:0 16px}
+#btnClearCode{width:46px;height:46px}
+.serialrow{background:transparent;padding:8px 12px 0}
+.schip{background:rgba(100,210,255,.16);color:#9be3ff;border:.5px solid rgba(100,210,255,.3)}
+.controls{background:transparent;padding:12px 14px calc(12px + env(safe-area-inset-bottom))}
+.cbtn{color:#d1d1d6;font-weight:500;font-size:11.5px;gap:5px}
+.cbtn b{width:52px;height:52px;background:none;border-radius:23%;transition:transform .15s}
+.cbtn:active b{transform:scale(.92)}
+.cbtn.on b{background:none;box-shadow:0 0 0 2.5px #ffd60a;border-radius:15px}
+.cbtn em{background:var(--err);border:2px solid #000;top:-6px;right:-6px}
+.gt{background:linear-gradient(180deg,#45b3ff 0%,#0a6cf0 100%)!important;color:#fff!important;border-radius:23%!important;box-shadow:inset 0 1px 1px rgba(255,255,255,.45),0 2px 6px rgba(0,80,200,.35)}
+.gt .ic{width:26px;height:26px;stroke-width:2.2}
+#btnRec{width:80px;height:80px;border:4px solid rgba(255,255,255,.95);box-shadow:0 0 0 1px rgba(0,0,0,.4)}
+#btnRec i{width:64px;height:64px;background:var(--err)}
+#btnRec.on i{width:30px;height:30px;border-radius:8px}
+#recLabel{color:#aeaeb2;font-weight:600}
+#recBanner{background:rgba(255,59,48,.88);border:.5px solid rgba(255,255,255,.25)}
+#countdown{background:rgba(0,0,0,.45);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+#cdNum{font-weight:800;letter-spacing:-.04em}
+#cdTitle{color:#fff;font-weight:700}
+#cdTitle img{width:44px;height:44px;margin:0 auto 8px;display:block;border-radius:11px}
+/* Bảng trượt kiểu iOS */
+.ovl{background:rgba(0,0,0,.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.sheet{background:#000;border-radius:28px 28px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.6);border-top:.5px solid rgba(255,255,255,.12)}
+.sheet header{position:relative;border-bottom:0;padding:20px 16px 8px;gap:8px}
+.sheet header::before{content:"";position:absolute;left:50%;top:7px;width:38px;height:5px;margin-left:-19px;border-radius:9px;background:rgba(235,235,245,.3)}
+.sheet header h2{font-size:26px;font-weight:800;letter-spacing:-.03em}
+.sheet header h2 img{width:30px;height:30px;border-radius:8px;display:inline-block;vertical-align:-5px;margin-right:8px}
+.sheet .body{padding:6px 16px 28px}
+.grp{position:relative;margin-top:38px;background:var(--cell);border-radius:14px;padding:2px 14px}
+.grp>h3{position:absolute;left:4px;top:-30px;display:flex;align-items:center;gap:8px;margin:0;color:#8e8e93;font-size:13px;letter-spacing:.02em}
+.grp>h3 img{width:22px;height:22px;border-radius:6px}
+.row{border-bottom:.5px solid var(--line);min-height:48px}
+.grp>.row:last-child,.grp>.field:last-child{border-bottom:0}
+.field input,.field select,.row select{background:var(--fill2);border:0;border-radius:10px}
+.sw{width:51px;height:31px;background:rgba(120,120,128,.32)}
+.sw::after{width:27px;height:27px;top:2px;left:2px;box-shadow:0 3px 8px rgba(0,0,0,.25)}
+.sw:checked{background:var(--ok)}.sw:checked::after{left:22px}
+details{background:var(--fill2);border:0;border-radius:12px}
+.srch{padding:4px 16px 0}
+.sbox{background:var(--fill);border:0;border-radius:12px;height:44px}
+.sbox:focus-within{box-shadow:0 0 0 2px var(--acc)}
+.sbox .ic{color:#8e8e93}
+.item{background:var(--cell);border-radius:16px;padding:12px 14px;margin:10px 0;border-bottom:0}
+.kind{background:rgba(10,132,255,.18);color:#64b5ff}
+.qr{background:var(--cell);border:0;border-radius:16px}
+.qr .l code{background:rgba(10,132,255,.12);color:#64b5ff;border-radius:10px}
+.qhead{display:flex;align-items:center;gap:8px;color:#30d158}
+.qhead img,.qmsg img.big{width:34px;height:34px;border-radius:9px;flex:none}
+.qmsg.bad{display:flex;gap:10px;align-items:flex-start;color:#ff8a80}
+.ev{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 10px 4px 5px}
+.ev img{width:18px;height:18px;border-radius:5px}
+.stats{display:flex;align-items:center;gap:12px;background:var(--cell);border-radius:16px;padding:12px 14px;margin:10px 0 4px}
+.stats img{width:40px;height:40px;border-radius:10px;flex:none}
+.stats b{font-size:22px;font-weight:800;letter-spacing:-.02em;display:block;line-height:1.1}
+.stats .s{display:flex;gap:16px;flex:1}.stats .s>div{font-size:11.5px;color:#8e8e93}
+.empty{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;color:#8e8e93;padding:28px 10px}
+.empty img{width:72px;height:72px;border-radius:17px}
+.btn img.mi{margin-left:-4px}
 </style>
 </head>
 <body>
@@ -202,11 +303,11 @@ code{background:#24262b;padding:1px 5px;border-radius:5px;overflow-wrap:anywhere
 </svg>
 <div id="app">
   <header class="top">
-    <div class="brand"><span class="logo"><svg class="ic"><use href="#i-box"/></svg></span><span id="brandName">Camera Đóng Hàng</span></div>
+    <div class="brand"><span class="logo"><img class="ti" src="ico/record.webp" alt=""></span><span id="brandName">Camera Đóng Hàng</span></div>
     <button id="chipTime" class="chip warn" type="button"><svg class="ic"><use href="#i-clock"/></svg><b id="timeTxt" style="font-weight:inherit">…</b></button>
-    <button id="chipGps" class="chip" type="button"><svg class="ic"><use href="#i-pin"/></svg><b id="gpsTxt" style="font-weight:inherit">GPS</b></button>
-    <button id="chipDrive" class="chip" type="button"><svg class="ic"><use href="#i-cloud"/></svg><b id="driveTxt" style="font-weight:inherit">Drive</b></button>
-    <button id="btnSettings" class="icon" type="button" aria-label="Cài đặt"><svg class="ic"><use href="#i-gear"/></svg></button>
+    <button id="chipGps" class="chip" type="button"><img class="ci" src="ico/track.webp" alt=""><b id="gpsTxt" style="font-weight:inherit">GPS</b></button>
+    <button id="chipDrive" class="chip" type="button"><img class="ci" src="ico/sync.webp" alt=""><b id="driveTxt" style="font-weight:inherit">Drive</b></button>
+    <button id="btnSettings" class="icon" type="button" aria-label="Cài đặt"><img class="ti" src="ico/settings.webp" alt=""></button>
   </header>
 
   <main class="stage" id="stage">
@@ -214,18 +315,19 @@ code{background:#24262b;padding:1px 5px;border-radius:5px;overflow-wrap:anywhere
     <div id="scanBox"></div>
     <div id="toast"></div>
     <div id="recBanner"><i></i><span id="recBannerTxt">ĐANG QUAY 00:00</span></div>
-    <div id="countdown"><div id="cdTitle">Chuẩn bị quay video</div><div id="cdNum">7</div><div id="cdInfo"></div><div class="cdbtns"><button class="btn" id="cdNow" type="button"><svg class="ic"><use href="#i-cam"/></svg>Quay ngay</button><button class="btn ghost" id="cdCancel" type="button">Huỷ</button></div></div>
+    <div id="countdown"><div id="cdTitle"><img class="" src="ico/record.webp" alt="">Chuẩn bị quay video</div><div id="cdNum">7</div><div id="cdInfo"></div><div class="cdbtns"><button class="btn" id="cdNow" type="button"><svg class="ic"><use href="#i-cam"/></svg>Quay ngay</button><button class="btn ghost" id="cdCancel" type="button"><img class="mi" src="ico/cancel.webp" alt="">Huỷ</button></div></div>
     <div id="focusRing"></div>
     <div id="flashFx"></div>
     <div id="serialBox"><span id="serialHint">Đưa dòng chữ S/N vào khung xanh</span><div id="serialBtns"><button class="btn sm" id="btnSerialPhoto" type="button" style="background:#0e7490"><svg class="ic"><use href="#i-cam"/></svg>Chụp bằng máy ảnh</button><button class="btn sm" id="btnSerialStop" type="button" style="background:#334155">Huỷ</button></div><em id="serialRaw"></em></div>
     <input type="file" id="serialFile" accept="image/*" capture="environment" hidden>
     <button class="fbtn" id="btnFlip" type="button" aria-label="Đổi camera" style="top:64px;visibility:visible"><svg class="ic"><use href="#i-flip"/></svg></button>
     <button class="fbtn" id="btnTorch" type="button" aria-label="Đèn"><svg class="ic"><use href="#i-torch"/></svg></button>
-    <div id="updBar"><span><b id="updTxt">Có phiên bản mới</b><small id="updNotes"></small></span><button class="btn sm" id="btnUpdate" type="button">Cập nhật</button><button class="icon" id="btnUpdLater" type="button" aria-label="Để sau" style="width:34px;height:34px"><svg class="ic"><use href="#i-x"/></svg></button></div>
-    <div id="loginBar"><span>Có video chờ tải lên Drive – bấm để đăng nhập (1 chạm).</span><button class="btn sm" id="btnRelogin" type="button">Đăng nhập lại</button></div>
-    <div id="upCard" aria-live="polite"><div class="uc1"><svg class="ic"><use href="#i-cloud"/></svg><b id="ucTitle"></b><span id="ucPct"></span></div><div class="ucbar"><i id="ucBar"></i></div><div id="ucSub"></div></div>
+    <div id="updBar"><img class="" src="ico/bell.webp" alt=""><span><b id="updTxt">Có phiên bản mới</b><small id="updNotes"></small></span><button class="btn sm" id="btnUpdate" type="button">Cập nhật</button><button class="icon" id="btnUpdLater" type="button" aria-label="Để sau" style="width:34px;height:34px"><svg class="ic"><use href="#i-x"/></svg></button></div>
+    <div id="loginBar"><img class="" src="ico/account.webp" alt=""><span>Có video chờ tải lên Drive – bấm để đăng nhập (1 chạm).</span><button class="btn sm" id="btnRelogin" type="button">Đăng nhập lại</button></div>
+    <div id="upCard" aria-live="polite"><div class="uc1"><img id="ucIco" src="ico/ship.webp" alt=""><b id="ucTitle"></b><span id="ucPct"></span></div><div class="ucbar"><i id="ucBar"></i></div><div id="ucSub"></div></div>
     <div id="cover">
       <div>
+        <div class="hero"><img class="ti" src="ico/record.webp" alt=""></div>
         <h1>Camera Đóng Hàng</h1>
         <p>Quay video đóng gói có ngày giờ, định vị, mã vận đơn và tên shop in trên hình. Video được lưu thẳng vào Google Drive.</p>
         <button class="btn" id="btnStart" type="button"><svg class="ic"><use href="#i-cam"/></svg><span id="startTxt">Bật camera</span></button>
@@ -235,25 +337,25 @@ code{background:#24262b;padding:1px 5px;border-radius:5px;overflow-wrap:anywhere
   </main>
 
   <section class="codebar">
-        <div class="codewrap"><svg class="ic"><use href="#i-scan"/></svg><input id="code" aria-label="Mã vận đơn" placeholder="Quét hoặc nhập mã vận đơn" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done"></div>
+        <div class="codewrap"><img class="mi" src="ico/qr.webp" alt=""><input id="code" aria-label="Mã vận đơn" placeholder="Quét hoặc nhập mã vận đơn" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done"></div>
     <button class="icon" id="btnClearCode" type="button" aria-label="Xoá mã"><svg class="ic"><use href="#i-x"/></svg></button>
   </section>
   <section class="codebar serialbar">
-    <div class="codewrap"><svg class="ic" style="color:#7dd3fc"><use href="#i-sheet"/></svg><input id="serialInput" aria-label="Số seri sản phẩm" placeholder="Nhập số seri (VD: FC0005-0804994)" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done"></div>
-    <button class="icon" id="btnSerialScan" type="button" aria-label="Quét seri" style="width:42px;height:42px;background:#164e63;color:#bae6fd"><svg class="ic"><use href="#i-scan"/></svg></button>
+    <div class="codewrap"><img class="mi" src="ico/packed.webp" alt=""><input id="serialInput" aria-label="Số seri sản phẩm" placeholder="Nhập số seri (VD: FC0005-0804994)" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done"></div>
+    <button class="icon" id="btnSerialScan" type="button" aria-label="Quét seri" style="width:42px;height:42px"><img class="ti" src="ico/check.webp" alt=""></button>
     <button class="btn sm" id="btnSerialAdd" type="button" style="height:42px;background:#0e7490">Thêm</button>
   </section>
   <div class="serialrow" id="serialRow" hidden></div>
 
   <footer class="controls">
     <div class="side">
-      <button class="cbtn" id="btnList" type="button"><b><svg class="ic"><use href="#i-film"/></svg><em id="badge" hidden>0</em></b>Đã lưu</button>
-      <button class="cbtn on" id="btnScan" type="button"><b><svg class="ic"><use href="#i-scan"/></svg></b>Quét mã</button>
+      <button class="cbtn" id="btnList" type="button"><b><img class="ti" src="ico/library.webp" alt=""><em id="badge" hidden>0</em></b>Đã lưu</button>
+      <button class="cbtn on" id="btnScan" type="button"><b><img class="ti" src="ico/scan.webp" alt=""></b>Quét mã</button>
     </div>
     <div class="recwrap"><button id="btnRec" type="button" aria-label="Quay / Dừng" disabled><i></i></button><span id="recLabel">Bấm để quay</span></div>
     <div class="side r">
-      <button class="cbtn" id="btnShot" type="button" disabled><b><svg class="ic"><use href="#i-cam"/></svg></b>Chụp ảnh</button>
-      <button class="cbtn" id="btnImport" type="button"><b><svg class="ic"><use href="#i-cloud"/></svg></b>Tải video</button>
+      <button class="cbtn" id="btnShot" type="button" disabled><b class="gt"><svg class="ic"><use href="#i-cam"/></svg></b>Chụp ảnh</button>
+      <button class="cbtn" id="btnImport" type="button"><b><img class="ti" src="ico/video.webp" alt=""></b>Tải video</button>
     </div>
   </footer>
 </div>
@@ -261,28 +363,28 @@ code{background:#24262b;padding:1px 5px;border-radius:5px;overflow-wrap:anywhere
 <!-- Cài đặt -->
 <div class="ovl" id="dlgSet">
   <div class="sheet">
-    <header><h2>Cài đặt</h2><button class="btn sm" id="btnSaveSet" type="button"><svg class="ic"><use href="#i-check"/></svg>Lưu</button></header>
+    <header><h2><img class="" src="ico/settings.webp" alt="">Cài đặt</h2><button class="btn sm" id="btnSaveSet" type="button"><svg class="ic"><use href="#i-check"/></svg>Lưu</button></header>
     <div class="body">
-      <div class="grp"><h3>Thông tin trên video</h3>
+      <div class="grp"><h3><img class="" src="ico/pack.webp" alt="">Thông tin trên video</h3>
         <label class="field"><span>Tên chủ shop / tên shop</span><input id="sShop" maxlength="60" placeholder="VD: HARMANKARDON"></label>
         <div class="row"><label for="sGps">Hiện toạ độ GPS<small>Kinh độ, vĩ độ và sai số</small></label><input type="checkbox" class="sw" id="sGps"></div>
         <div class="row"><label for="sAddr">Hiện địa chỉ<small>Tự đổi toạ độ thành địa chỉ (cần mạng)</small></label><input type="checkbox" class="sw" id="sAddr"></div>
         <label class="field"><span>Địa chỉ cố định (để trống nếu muốn lấy tự động)</span><input id="sAddrFixed" maxlength="160" placeholder="VD: 12 Nguyễn Trãi, P.Bến Thành, Q.1, TP.HCM"></label>
       </div>
 
-      <div class="grp"><h3>Giờ trên video &amp; ảnh (chế độ chứng cứ)</h3>
+      <div class="grp"><h3><img class="" src="ico/check.webp" alt="">Giờ trên video &amp; ảnh (chế độ chứng cứ)</h3>
         <div class="clock" id="clockPreview">--:--:--</div>
         <div class="syncinfo" id="syncInfo"></div>
         <button class="btn sm ghost" id="btnSync" type="button"><svg class="ic"><use href="#i-clock"/></svg>Đối chiếu giờ lại</button>
         <div class="row"><label for="sReqSync">Chỉ quay/chụp khi đã có giờ chuẩn<small>App lấy giờ từ máy chủ (cần mạng). Giờ in trên hình không chỉnh tay được.</small></label><input type="checkbox" class="sw" id="sReqSync"></div>
       </div>
 
-      <div class="grp"><h3>Kiểm tra quét mã</h3>
+      <div class="grp"><h3><img class="" src="ico/process.webp" alt="">Kiểm tra quét mã</h3>
         <div class="syncinfo" id="scanDiag"></div>
         <div class="row"><label for="sScanDebug">Hiện mọi mã đọc được<small>Bật khi quét không được, để xem app đọc ra mã gì</small></label><input type="checkbox" class="sw" id="sScanDebug"></div>
       </div>
 
-      <div class="grp"><h3>Quét mã vận đơn</h3>
+      <div class="grp"><h3><img class="" src="ico/scan.webp" alt="">Quét mã vận đơn</h3>
         <div class="row"><label for="sAutoRec">Tự động quay<small>Tự bắt đầu quay khi đủ điều kiện bên dưới</small></label><input type="checkbox" class="sw" id="sAutoRec"></div>
         <div class="row"><label>Đếm ngược trước khi tự quay</label><select id="sCountdown"><option value="0">Không đếm</option><option value="3">3 giây</option><option value="5">5 giây</option><option value="7">7 giây</option><option value="10">10 giây</option></select></div>
         <div class="row"><label>Bắt đầu quay khi</label><select id="sRecStart"><option value="both">Có đủ mã vận đơn + seri (chất lượng cao)</option><option value="code">Quét được mã vận đơn</option></select></div>
@@ -294,7 +396,7 @@ code{background:#24262b;padding:1px 5px;border-radius:5px;overflow-wrap:anywhere
         <label class="field"><span>Mẫu mã seri</span><input id="sSerialRe" spellcheck="false" autocapitalize="off"></label>
       </div>
 
-      <div class="grp"><h3>Video</h3>
+      <div class="grp"><h3><img class="" src="ico/record.webp" alt="">Video</h3>
         <div class="row"><label>Độ phân giải</label><select id="sRes"><option value="1080">1080p Full HD</option><option value="1440">2K 1440p (nét hơn)</option><option value="2160">4K 2160p (nét nhất, nặng)</option></select></div>
         <div class="row"><label>Chất lượng</label><select id="sBitrate"><option value="4">Tiết kiệm</option><option value="8">Nét cao (khuyên dùng)</option><option value="12">Rất nét</option><option value="16">Siêu nét</option></select></div>
         <div class="row"><label for="sSharp">Làm nét hình (GPU)<small>Làm sắc cạnh chữ trên phiếu, tem seri – không làm chậm máy</small></label><input type="checkbox" class="sw" id="sSharp"></div>
@@ -302,7 +404,7 @@ code{background:#24262b;padding:1px 5px;border-radius:5px;overflow-wrap:anywhere
         <div class="row"><label>Tự dừng sau</label><select id="sMax"><option value="3">3 phút</option><option value="5">5 phút</option><option value="10">10 phút</option><option value="20">20 phút</option><option value="0">Không giới hạn</option></select></div>
       </div>
 
-      <div class="grp"><h3>Google Drive</h3>
+      <div class="grp"><h3><img class="" src="ico/sync.webp" alt="">Google Drive</h3>
         <label class="field"><span>Google OAuth Client ID</span><input id="sClient" spellcheck="false" autocapitalize="off" placeholder="xxxxxxxx.apps.googleusercontent.com"></label>
         <label class="field"><span>Tên thư mục trên Drive</span><input id="sFolder" maxlength="80"></label>
         <div class="row"><label for="sDay">Chia thư mục con theo ngày<small>VD: Video Đóng Hàng / 2026-12-11</small></label><input type="checkbox" class="sw" id="sDay"></div>
@@ -323,7 +425,7 @@ code{background:#24262b;padding:1px 5px;border-radius:5px;overflow-wrap:anywhere
           </ol>
         </details>
       </div>
-      <div class="grp"><h3>Phiên bản</h3>
+      <div class="grp"><h3><img class="" src="ico/bell.webp" alt="">Phiên bản</h3>
         <div class="verrow"><span>Đang dùng: <b id="verNow"></b><br><small id="verState" style="color:var(--mute)"></small></span><button class="btn sm ghost" id="btnCheckUpd" type="button">Kiểm tra cập nhật</button></div>
         <small style="color:var(--mute)">Dữ liệu cài đặt chỉ lưu trên máy này. Video chưa tải lên vẫn được giữ nguyên khi cập nhật.</small>
       </div>
@@ -344,7 +446,7 @@ code{background:#24262b;padding:1px 5px;border-radius:5px;overflow-wrap:anywhere
 <!-- Danh sách video -->
 <div class="ovl" id="dlgList">
   <div class="sheet">
-    <header><h2>Video &amp; ảnh</h2><a class="btn sm ghost" id="btnSheet" target="_blank" rel="noopener" hidden><svg class="ic"><use href="#i-sheet"/></svg>Sổ</a>&nbsp;<button class="btn sm ghost" id="btnUpAll" type="button"><svg class="ic"><use href="#i-cloud"/></svg>Tải lên Drive</button>&nbsp;<button class="icon" id="btnCloseList" type="button" aria-label="Đóng"><svg class="ic"><use href="#i-x"/></svg></button></header>
+    <header><h2><img class="" src="ico/library.webp" alt="">Đã lưu</h2><a class="btn sm ghost" id="btnSheet" target="_blank" rel="noopener" hidden><img class="mi" src="ico/report.webp" alt="">Sổ</a><button class="btn sm ghost" id="btnUpAll" type="button"><img class="mi" src="ico/upload.webp" alt="">Drive</button>&nbsp;<button class="icon" id="btnCloseList" type="button" aria-label="Đóng"><svg class="ic"><use href="#i-x"/></svg></button></header>
     <div class="srch"><div class="sbox"><svg class="ic"><use href="#i-search"/></svg><input id="qCode" enterkeyhint="search" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Tìm mã vận đơn – VD SPXVN06391292337C" aria-label="Tìm mã vận đơn"><button class="icon" id="qClear" type="button" aria-label="Xoá" hidden><svg class="ic"><use href="#i-x"/></svg></button></div><div id="qRes"></div></div>
     <div class="body" id="listBody"></div>
   </div>
@@ -1784,7 +1886,7 @@ function upPaint(it, force) {
   const pct = Math.min(100, Math.floor(at / size * 100));
   const waiting = items.filter(i => i !== it && i.blob && i.status !== 'done' && i.status !== 'err').length;
   const nm = esc((it.name || '').replace(/\.[a-z0-9]+$/i, ''));
-  c.className = 'on ' + (it.status === 'pause' ? 'pause' : 'up');
+  c.className = 'on ' + (it.status === 'pause' ? 'pause' : 'up'); $('ucIco').src = 'ico/' + (it.status === 'pause' ? 'sync' : 'ship') + '.webp';
   $('ucBar').style.width = pct + '%'; $('ucPct').textContent = pct + '%';
   if (it.status === 'pause') {
     $('ucTitle').textContent = '⏸ Tạm dừng tải lên ' + (it.name || '').replace(/\.[a-z0-9]+$/i, '');
@@ -1798,7 +1900,7 @@ function upPaint(it, force) {
 }
 async function upDone(it) {
   const c = $('upCard'); clearTimeout(upHideT);
-  c.className = 'on done'; $('ucBar').style.width = '100%'; $('ucPct').textContent = '✓';
+  c.className = 'on done'; $('ucIco').src = 'ico/packed.webp'; $('ucBar').style.width = '100%'; $('ucPct').textContent = '✓';
   $('ucTitle').textContent = 'Đã lên Google Drive: ' + (it.name || '').replace(/\.[a-z0-9]+$/i, '');
   $('ucSub').innerHTML = `${fMB(it.size || 0)} MB · ${cfg.shareLink ? 'nhân viên Shopee mở link xem được' : 'link riêng tư'}${it.link ? '<button class="btn sm" id="ucCopy" type="button">Sao chép link</button>' : ''}`;
   const b = $('ucCopy'); if (b) b.onclick = () => copyLink(it);
@@ -1919,17 +2021,17 @@ function renderList() {
   driveChip();
   if (!$('dlgList').classList.contains('on')) return;
   const body = $('listBody');
-  if (!items.length) { body.innerHTML = '<div class="empty">Chưa có video nào.<br>Quét mã vận đơn hoặc bấm nút đỏ để quay.</div>'; return; }
-  body.innerHTML = items.map(it => {
+  if (!items.length) { body.innerHTML = '<div class="empty"><img src="ico/orders.webp" alt="">Chưa có video nào.<br>Quét mã vận đơn hoặc bấm nút đỏ để quay.</div>'; return; }
+  body.innerHTML = statsHTML() + items.map(it => {
     const [lb, cls] = ST[it.status] || ST.wait;
     return `<div class="item" data-id="${esc(it.id)}">
       <div class="top2">${it.kind === 'photo' && it.thumb && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(it.thumb) ? `<img class="thumb" alt="" src="${it.thumb}">` : ''}<div class="n"><span class="kind">${it.kind === 'photo' ? 'ẢNH' : it.kind === 'original' ? 'BẢN GỐC' : it.meta.source ? 'VIDEO NHẬP' : (it.meta.hq ? 'VIDEO HQ' : 'VIDEO')}</span>${esc(it.name)}</div></div>
       <div class="m">${esc(fFull(new Date(it.meta.shown)))} · ${it.kind === 'photo' ? `${it.w}×${it.h}` : fDur(it.dur)} · ${(it.size / 1048576).toFixed(1)} MB${it.meta.serials && it.meta.serials.length ? ' · Seri: ' + esc(it.meta.serials.join(', ')) : ''}${it.meta.vcode ? ' · Mã XT: ' + esc(it.meta.vcode) : ''}${it.meta.time && it.meta.time.ok ? ' · ✓ giờ chuẩn' : it.meta.time ? ' · giờ điện thoại' : ''}${it.err ? ' · ' + esc(it.err) : ''}${it.logged ? ' · Đã ghi sổ' : it.sheetErr ? ' · ' + esc(it.sheetErr) : ''}</div>
       <div class="a"><span class="st ${cls}">${lb}</span>
-        ${it.blob ? '<button class="btn sm ghost" data-a="dl" type="button"><svg class="ic"><use href="#i-dl"/></svg>Tải về</button>' : ''}
-        ${it.blob && it.status !== 'up' && it.status !== 'done' ? '<button class="btn sm ghost" data-a="up" type="button"><svg class="ic"><use href="#i-cloud"/></svg>Lên Drive</button>' : ''}
-        ${it.link ? `<a class="btn sm ghost" href="${esc(dLink(it))}" target="_blank" rel="noopener"><svg class="ic"><use href="#i-ext"/></svg>Mở</a><button class="btn sm ghost" data-a="cp" type="button" style="color:#93c5fd">Sao chép link</button>` : ''}
-        ${it.status !== 'up' ? '<button class="btn sm ghost" data-a="rm" type="button" aria-label="Xoá" style="margin-left:auto"><svg class="ic"><use href="#i-trash"/></svg></button>' : ''}
+        ${it.blob ? '<button class="btn sm ghost" data-a="dl" type="button"><img class="mi" src="ico/storage.webp" alt="">Tải về</button>' : ''}
+        ${it.blob && it.status !== 'up' && it.status !== 'done' ? '<button class="btn sm ghost" data-a="up" type="button"><img class="mi" src="ico/upload.webp" alt="">Lên Drive</button>' : ''}
+        ${it.link ? `<a class="btn sm ghost" href="${esc(dLink(it))}" target="_blank" rel="noopener"><svg class="ic"><use href="#i-ext"/></svg>Mở</a><button class="btn sm ghost" data-a="cp" type="button" style="color:#64b5ff"><img class="mi" src="ico/share.webp" alt="">Sao chép link</button>` : ''}
+        ${it.status !== 'up' ? '<button class="btn sm ghost" data-a="rm" type="button" aria-label="Xoá" style="margin-left:auto;padding:0 9px"><img class="mi" src="ico/trash.webp" alt=""></button>' : ''}
       </div>
       ${evHTML(it)}
       ${it.status === 'up' ? `<div class="bar"><i style="width:${Math.round((it.progress || 0) * 100)}%"></i></div>` : ''}
@@ -1950,7 +2052,7 @@ async function runSearch(final) {
   if (!codeOk(c)) {
     qRows = [];
     if (!final && c.length < 15 && 'SPXVN'.startsWith(c.slice(0, 5)) ) return qMsg('<div class="qmsg">Nhập đủ mã vận đơn rồi bấm Tìm…</div>');
-    return qMsg(`<div class="qmsg bad">✕ Mã không hợp lệ: <b>${esc(c)}</b><br>Mã vận đơn Shopee có dạng SPXVN + 10–13 chữ số (có thể thêm 1 chữ cái cuối).</div>`);
+    return qMsg(`<div class="qmsg bad"><img class="big" src="ico/cancel.webp" alt=""><div>Mã không hợp lệ: <b>${esc(c)}</b><br>Mã vận đơn Shopee có dạng SPXVN + 10–13 chữ số (có thể thêm 1 chữ cái cuối).</div></div>`);
   }
   const loc = items.filter(i => (i.meta.codes || []).map(normCode).includes(c));
   qShow(c, loc, [], tokenOk() ? 'searching' : 'nologin');
@@ -1972,18 +2074,18 @@ function qShow(c, loc, remote, st) {
   qRows = rows;
   if (!rows.length) {
     if (st === 'searching') return qMsg(`<div class="qmsg">Đang tìm <b>${esc(c)}</b> trên Google Drive…</div>`);
-    if (st === 'nologin') return qMsg(`<div class="qmsg bad">✕ Không có video nào của mã <b>${esc(c)}</b> trên máy này.</div><div class="qmsg">Đăng nhập Drive để tìm cả video đã quay trên máy khác hoặc đã xoá khỏi máy.<br><button class="btn sm" id="qLogin" type="button"><svg class="ic"><use href="#i-cloud"/></svg>Đăng nhập Drive và tìm</button></div>`);
-    if (st === 'offline' || st === 'neterr') return qMsg(`<div class="qmsg bad">✕ Không có video nào của mã <b>${esc(c)}</b> trên máy này.</div><div class="qmsg">Không có mạng nên chưa tìm được trên Drive – có mạng thì bấm Tìm lại.</div>`);
-    return qMsg(`<div class="qmsg bad">✕ Không có mã này – chưa có video hoặc ảnh nào của <b>${esc(c)}</b> trên máy và trên Drive.</div>`);
+    if (st === 'nologin') return qMsg(`<div class="qmsg bad"><img class="big" src="ico/cancel.webp" alt=""><div>Không có video nào của mã <b>${esc(c)}</b> trên máy này.</div></div><div class="qmsg">Đăng nhập Drive để tìm cả video đã quay trên máy khác hoặc đã xoá khỏi máy.<br><button class="btn sm" id="qLogin" type="button"><svg class="ic"><use href="#i-cloud"/></svg>Đăng nhập Drive và tìm</button></div>`);
+    if (st === 'offline' || st === 'neterr') return qMsg(`<div class="qmsg bad"><img class="big" src="ico/cancel.webp" alt=""><div>Không có video nào của mã <b>${esc(c)}</b> trên máy này.</div></div><div class="qmsg">Không có mạng nên chưa tìm được trên Drive – có mạng thì bấm Tìm lại.</div>`);
+    return qMsg(`<div class="qmsg bad"><img class="big" src="ico/cancel.webp" alt=""><div>Không có mã này – chưa có video hoặc ảnh nào của <b>${esc(c)}</b> trên máy và trên Drive.</div></div>`);
   }
   let nv = 0, np = 0;
   const withLink = rows.filter(r => r.link);
-  qMsg(`<div class="qhead">✓ Tìm thấy ${rows.length} file của mã ${esc(c)}${st === 'searching' ? ' · đang tìm thêm trên Drive…' : ''}</div>` + rows.map((r, k) => {
+  qMsg(`<div class="qhead"><img src="ico/packed.webp" alt="">Tìm thấy ${rows.length} file của mã ${esc(c)}${st === 'searching' ? ' · đang tìm thêm trên Drive…' : ''}</div>` + rows.map((r, k) => {
     const lbl = r.photo ? 'Ảnh ' + (++np) : 'Video ' + (++nv);
     return `<div class="qr"><div class="t"><b>${lbl}</b> · ${esc(fFull(new Date(r.t)))} · ${esc(r.name)}</div>${r.link
       ? `<div class="l"><code title="${esc(r.link)}">${esc(shortLink(r.link))}</code><button class="btn sm" data-q="cp" data-k="${k}" type="button">Sao chép</button><a class="btn sm ghost" href="${esc(r.link)}" target="_blank" rel="noopener" aria-label="Mở"><svg class="ic"><use href="#i-ext"/></svg></a></div>`
       : `<div class="w">Chưa lên Drive (${esc((ST[r.it.status] || ST.wait)[0])}) – chưa có link.${r.it.blob ? ` <button class="btn sm" data-q="up" data-k="${k}" type="button">Tải lên ngay</button>` : ''}</div>`}</div>`;
-  }).join('') + (withLink.length > 1 ? `<button class="btn ghost qall" data-q="all" type="button">Sao chép tất cả ${withLink.length} link</button>` : ''));
+  }).join('') + (withLink.length > 1 ? `<button class="btn ghost qall" data-q="all" type="button"><img class="mi" src="ico/share.webp" alt="">Sao chép tất cả ${withLink.length} link</button>` : ''));
 }
 $('qCode').addEventListener('input', () => { clearTimeout(qT); qT = setTimeout(() => runSearch(false), 300); });
 $('qCode').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); clearTimeout(qT); runSearch(true); $('qCode').blur(); } });
@@ -2004,9 +2106,15 @@ function evidence(it) {
   c.push(['đã lên Drive', it.status === 'done' && !!it.link]);
   return c;
 }
+function statsHTML() {
+  const d0 = new Date(); d0.setHours(0, 0, 0, 0);
+  const today = items.filter(i => i.meta && i.meta.shown >= d0.getTime());
+  const v = today.filter(i => i.kind !== 'photo').length, ph = today.length - v, up = today.filter(i => i.status === 'done').length, wait = items.filter(i => i.blob && i.status !== 'done').length;
+  return `<div class="stats"><img src="ico/stats.webp" alt=""><div class="s"><div><b>${v}</b>video hôm nay</div><div><b>${ph}</b>ảnh</div><div><b style="color:#30d158">${up}</b>đã lên Drive</div><div><b style="color:${wait ? '#ff9f0a' : '#8e8e93'}">${wait}</b>đang chờ</div></div></div>`;
+}
 function evHTML(it) {
   const c = evidence(it), ok = c.filter(x => x[1]).length, miss = c.filter(x => !x[1]).map(x => x[0]);
-  return `<div class="ev${miss.length ? '' : ' ok'}">${miss.length ? `Bằng chứng ${ok}/${c.length} · thiếu: ${esc(miss.join(', '))}` : `✓ Đủ chuẩn khiếu nại Shopee ${ok}/${c.length}`}</div>`;
+  return `<div class="ev${miss.length ? '' : ' ok'}"><img src="ico/${miss.length ? 'process' : 'check'}.webp" alt="">${miss.length ? `Bằng chứng ${ok}/${c.length} · thiếu: ${esc(miss.join(', '))}` : `✓ Đủ chuẩn khiếu nại Shopee ${ok}/${c.length}`}</div>`;
 }
 function paintProgress(it) {
   const el = document.querySelector(`.item[data-id="${it.id}"] .bar i`);
@@ -2034,7 +2142,7 @@ $('btnUpAll').onclick = uploadAllNow;
 document.querySelectorAll('.ovl').forEach(o => o.addEventListener('click', e => { if (e.target === o) o.classList.remove('on'); }));
 
 /* ---------------- Cập nhật phiên bản ---------------- */
-const APP_VERSION = '3.6';
+const APP_VERSION = '3.7';
 const verNum = v => String(v).split('.').map(n => parseInt(n, 10) || 0);
 function newer(a, b) { const x = verNum(a), y = verNum(b); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let latest = null, updDismissed = '';
