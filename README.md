@@ -27,6 +27,13 @@ App chạy trên trình duyệt điện thoại (Chrome trên Android, Safari tr
 - **Tự quay chất lượng cao (HQ):** mặc định app **chỉ bắt đầu quay khi đã có đủ mã vận đơn và mã seri**. Quét phiếu xong, app nhắc quét hoặc nhập seri; có seri là app tự quay ở **chế độ HQ**: bitrate 12 Mbps, tắt quét mã nặng để giữ 30 khung hình/giây, góc trên ghi **"REC HQ"**, trong danh sách ghi **"VIDEO HQ"**. Muốn quay ngay khi quét phiếu thì vào Cài đặt → **Bắt đầu quay khi** → **Quét được mã vận đơn**. Có thể bấm nút đỏ để tự quay bất cứ lúc nào.
 - **Nút Tải lên Drive:** chip đám mây ở thanh trên cùng ghi **"Tải lên N"** khi có N file đang chờ. Bấm vào là app đăng nhập (nếu cần) rồi tải hết lên Drive, chip hiện % tiến độ, xong thì ghi **"Drive ✓"**. Video cũng tự tải lên sau mỗi lần quay nếu đã đăng nhập. Trong danh sách **Đã lưu** cũng có nút **Tải lên Drive**.
 - **Link cho đội Shopee:** mỗi video tải lên được mở quyền **"Ai có link đều xem được"**. Trong **Đã lưu**, bấm **Sao chép link** cạnh video rồi dán vào phần khiếu nại hoặc chat với Shopee. Link cũng nằm trong sổ Google Sheets. (Tắt trong Cài đặt → "Cho đội Shopee xem bằng link" nếu không muốn.)
+- **Tải video lên (video nét từ camera gốc của điện thoại):** nút **Tải video** ở góc dưới phải (nút đổi camera chuyển lên góc trên trái màn hình).
+  - **Quay bằng camera điện thoại:** app mở camera gốc của Samsung. Quay đơn hàng như bình thường, nhớ quay rõ **phiếu gửi hàng** và **tem S/N**, rồi bấm ✓. App kiểm tra thời điểm quay nằm giữa lúc mở camera và lúc nhận video (đối chiếu giờ máy chủ), nên video ghi **✓ giờ chuẩn**.
+  - **Chọn video có sẵn:** chọn video trong thư viện. Giờ lấy theo dữ liệu bên trong file, video ghi **"giờ theo file"** (chưa xác minh).
+  - App tự **quét mã vận đơn** (QR/mã vạch) và **mã seri** (mã vạch, hoặc đọc chữ "S/N: …") trong video, lấy **toạ độ** nằm trong file (bật "Thẻ vị trí" trong camera Samsung để có toạ độ) và tra địa chỉ. Bạn kiểm tra hoặc sửa mã rồi bấm **Tạo video có thông tin & lưu**.
+  - App phát lại video một lần để in khung thông tin (giờ chạy theo thời điểm quay, mã vận đơn, shop, seri, vị trí, mã xác thực), ghi ở 12 Mbps, độ phân giải tối đa 1080p, giữ âm thanh. Thời gian xử lý bằng độ dài video, nên giữ màn hình mở.
+  - Video được lưu, ghi sổ và tải lên Drive giống video quay trong app (nhãn **VIDEO NHẬP**). Có tuỳ chọn **Lưu thêm bản gốc** (không chèn chữ).
+  - Giờ quay **không chỉnh tay được**. Sổ nhật ký ghi rõ nguồn giờ của từng video.
 - **Chụp ảnh** (nút máy ảnh cạnh nút quay): ảnh có cùng khung thông tin như video (mã vận đơn, giờ, ngày, thứ, shop, seri, toạ độ, địa chỉ). Chụp được cả khi đang quay, video không bị gián đoạn. Khi không quay, máy hỗ trợ (Chrome Android) chụp bằng cảm biến ở độ phân giải cao nhất, tối đa khoảng 12 MP. Ảnh đặt tên theo mã vận đơn: `SPXVN06391292337C_anh_1.jpg`, `_anh_2.jpg`…, được tải lên cùng thư mục ngày với video và ghi một dòng "Ảnh chụp" trong sổ.
 - **Sổ nhật ký Google Sheets** "Nhật ký video đóng hàng" được tạo tự động trong thư mục Drive, mỗi video một dòng, luôn sắp theo thời gian từ cũ đến mới. Các cột: STT, Ngày, Giờ, Mã vận đơn, Mã seri, Tên shop, Thời lượng, Dung lượng, Link, Vị trí, Đồng hồ điện thoại, Nguồn giờ, Giờ tải lên Drive (máy chủ Google), SHA-256, Mã xác thực. Trong danh sách video có nút **Sổ** để mở bảng.
 - Quét liên tục: quét mã là quay, quét mã đơn tiếp theo thì tự lưu video cũ và quay đơn mới.
@@ -88,7 +95,8 @@ Phiên đăng nhập Google kéo dài khoảng 1 giờ. Khi hết hạn, video v
 2. Đưa mã vạch trên phiếu gửi hàng vào khung vàng. App kêu bíp và tự bắt đầu quay.
 3. Đóng gói hàng trước camera.
 4. Quét mã đơn tiếp theo: video cũ tự lưu và tải lên Drive, video mới bắt đầu. Bạn cũng có thể bấm nút đỏ để dừng.
-5. Bấm **Đã lưu** để xem danh sách video và ảnh và trạng thái tải lên, tải bản sao về máy, hoặc mở file trên Drive.
+5. Muốn video nét nhất: bấm **Tải video → Quay bằng camera điện thoại**.
+6. Bấm **Đã lưu** để xem danh sách video và ảnh và trạng thái tải lên, tải bản sao về máy, hoặc mở file trên Drive.
 
 ## Chất lượng video & chuẩn khiếu nại Shopee
 

@@ -75,6 +75,9 @@ button.chip{cursor:pointer}
 .scanning #scanBox{display:none!important}
 #flashFx{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:6}
 #flashFx.go{animation:fx .35s ease-out}@keyframes fx{from{opacity:.85}to{opacity:0}}
+.impprev{width:100%;max-height:38dvh;object-fit:contain;background:#000;border-radius:12px;display:block;margin:6px 0}
+.impbar{height:8px;background:#24262b;border-radius:8px;overflow:hidden;margin:10px 0}.impbar i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+.impnote{font-size:13px;color:var(--mute);margin:4px 0 12px}
 .thumb{width:64px;height:48px;border-radius:8px;object-fit:cover;background:#24262b;flex:none}
 .item .top2{display:flex;gap:10px;align-items:center}
 .kind{font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;background:#24262b;color:var(--mute);margin-right:6px}
@@ -156,6 +159,7 @@ code{background:#24262b;padding:1px 5px;border-radius:5px;overflow-wrap:anywhere
     <div id="flashFx"></div>
     <div id="serialBox"><span id="serialHint">Đưa dòng chữ S/N vào khung xanh</span><div id="serialBtns"><button class="btn sm" id="btnSerialPhoto" type="button" style="background:#0e7490"><svg class="ic"><use href="#i-cam"/></svg>Chụp bằng máy ảnh</button><button class="btn sm" id="btnSerialStop" type="button" style="background:#334155">Huỷ</button></div><em id="serialRaw"></em></div>
     <input type="file" id="serialFile" accept="image/*" capture="environment" hidden>
+    <button class="fbtn" id="btnFlip" type="button" aria-label="Đổi camera" style="top:64px;visibility:visible"><svg class="ic"><use href="#i-flip"/></svg></button>
     <button class="fbtn" id="btnTorch" type="button" aria-label="Đèn"><svg class="ic"><use href="#i-torch"/></svg></button>
     <div id="updBar"><span><b id="updTxt">Có phiên bản mới</b><small id="updNotes"></small></span><button class="btn sm" id="btnUpdate" type="button">Cập nhật</button><button class="icon" id="btnUpdLater" type="button" aria-label="Để sau" style="width:34px;height:34px"><svg class="ic"><use href="#i-x"/></svg></button></div>
     <div id="loginBar"><span>Phiên Google Drive đã hết hạn – video đang chờ tải lên.</span><button class="btn sm" id="btnRelogin" type="button">Đăng nhập lại</button></div>
@@ -188,7 +192,7 @@ code{background:#24262b;padding:1px 5px;border-radius:5px;overflow-wrap:anywhere
     <button id="btnRec" type="button" aria-label="Quay / Dừng" disabled><i></i></button>
     <div class="side r">
       <button class="cbtn" id="btnShot" type="button" disabled><b><svg class="ic"><use href="#i-cam"/></svg></b>Chụp ảnh</button>
-      <button class="cbtn" id="btnFlip" type="button"><b><svg class="ic"><use href="#i-flip"/></svg></b>Đổi cam</button>
+      <button class="cbtn" id="btnImport" type="button"><b><svg class="ic"><use href="#i-cloud"/></svg></b>Tải video</button>
     </div>
   </footer>
 </div>
@@ -260,6 +264,16 @@ code{background:#24262b;padding:1px 5px;border-radius:5px;overflow-wrap:anywhere
     </div>
   </div>
 </div>
+
+<!-- Tải video lên (quay bằng camera gốc) -->
+<div class="ovl" id="dlgImport">
+  <div class="sheet">
+    <header><h2>Tải video lên</h2><button class="icon" id="btnImpClose" type="button" aria-label="Đóng"><svg class="ic"><use href="#i-x"/></svg></button></header>
+    <div class="body" id="impBody"></div>
+  </div>
+</div>
+<input type="file" id="impCam" accept="video/*" capture="environment" hidden>
+<input type="file" id="impPick" accept="video/*" hidden>
 
 <!-- Danh sách video -->
 <div class="ovl" id="dlgList">
@@ -456,25 +470,27 @@ function fitFont(s, size, weight, max) { setFont(size, weight); const w = ctx.me
 function ellipsis(s, max) { if (ctx.measureText(s).width <= max) return s; while (s && ctx.measureText(s + '…').width > max) s = s.slice(0, -1); return s + '…'; }
 function rr(x, y, w, h, r) { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); }
 // Khung thông tin gọn ở góc dưới trái: mã vận đơn → giờ/ngày → shop → seri → vị trí
-function drawOverlay(W = cv.width, H = cv.height, showRec = recording) {
-  const u = Math.min(W, H) / 100, d = now();
+function drawOverlay(W = cv.width, H = cv.height, showRec = recording, st = null) {
+  // st: trạng thái riêng (video nhập vào) – nếu không có thì dùng trạng thái đang quay trực tiếp
+  const u = Math.min(W, H) / 100, d = st ? st.d : now();
+  const code = st ? st.code : curCode, sers = st ? st.serials : serials;
   const m = u * 2.2, ip = u * 1.5, gap = u * 0.9;
   const maxW = Math.min(W - m * 2, (W > H ? W * 0.58 : W * 0.9)) - ip * 2;
   ctx.save(); ctx.textBaseline = 'alphabetic'; ctx.shadowColor = 'transparent';
   const rows = [];
   // Hàng 1: mã vận đơn
-  if (curCode) {
+  if (code) {
     const ls = u * 2.2; setFont(ls, 800); const lw = ctx.measureText('MÃ VĐ').width + u * 1.6;
-    const cs = fitFont(curCode, u * 3.6, 800, maxW - lw - u), cw = ctx.measureText(curCode).width;
+    const cs = fitFont(code, u * 3.6, 800, maxW - lw - u), cw = ctx.measureText(code).width;
     rows.push({h: Math.max(cs, ls * 1.6), w: lw + u + cw, draw: (x, y, hh) => {
       ctx.fillStyle = '#ffc400'; rr(x, y + (hh - ls * 1.6) / 2, lw, ls * 1.6, u * 0.6); ctx.fill();
       setFont(ls, 800); ctx.fillStyle = '#1a1300'; ctx.textAlign = 'left'; ctx.fillText('MÃ VĐ', x + u * 0.8, y + hh / 2 + ls * 0.36);
-      setFont(cs, 800); ctx.fillStyle = '#ffffff'; ctx.fillText(curCode, x + lw + u, y + hh / 2 + cs * 0.36);
+      setFont(cs, 800); ctx.fillStyle = '#ffffff'; ctx.fillText(code, x + lw + u, y + hh / 2 + cs * 0.36);
     }});
   }
   // Hàng 2: giờ · ngày · thứ
   { const ts = u * 4, ds = u * 2.5, t = fTime(d), dt = `${fDate(d)} · ${WD[d.getDay()]}`;
-    const mk = timeOk() ? '✓ giờ chuẩn' : 'giờ điện thoại', mc = timeOk() ? '#6ee7a0' : '#fbbf24';
+    const mk = st ? st.mark.text : (timeOk() ? '✓ giờ chuẩn' : 'giờ điện thoại'), mc = st ? st.mark.color : (timeOk() ? '#6ee7a0' : '#fbbf24');
     setFont(ts, 700); const tw = ctx.measureText(t).width;
     setFont(u * 1.9, 700); const mw = ctx.measureText(mk).width + u * 1.2;
     const dsz = fitFont(dt, ds, 600, maxW - tw - u * 1.5 - mw), dw = ctx.measureText(dt).width;
@@ -488,18 +504,18 @@ function drawOverlay(W = cv.width, H = cv.height, showRec = recording) {
   if (cfg.shop) { const ss = fitFont('Shop: ' + cfg.shop, u * 2.5, 700, maxW), sw = ctx.measureText('Shop: ' + cfg.shop).width;
     rows.push({h: ss, w: sw, draw: (x, y, hh) => { setFont(ss, 700); ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.fillText('Shop: ' + cfg.shop, x, y + hh * 0.85); }}); }
   // Hàng 4: seri sản phẩm
-  if (serials.length) { const st = 'Seri: ' + serials.join(', '), ss = fitFont(st, u * 2.4, 700, maxW), sw = ctx.measureText(st).width;
-    rows.push({h: ss, w: sw, draw: (x, y, hh) => { setFont(ss, 700); ctx.fillStyle = '#7dd3fc'; ctx.textAlign = 'left'; ctx.fillText(st, x, y + hh * 0.85); }}); }
+  if (sers.length) { const sl = 'Seri: ' + sers.join(', '), ss = fitFont(sl, u * 2.4, 700, maxW), sw = ctx.measureText(sl).width;
+    rows.push({h: ss, w: sw, draw: (x, y, hh) => { setFont(ss, 700); ctx.fillStyle = '#7dd3fc'; ctx.textAlign = 'left'; ctx.fillText(sl, x, y + hh * 0.85); }}); }
   // Hàng 5: vị trí
-  if (cfg.gps || cfg.addrFixed) {
-    const a = cfg.addrFixed || (cfg.addr ? addr : '');
-    const g = cfg.gps ? (geo ? `${geo.latitude.toFixed(5)}, ${geo.longitude.toFixed(5)} ±${Math.round(geo.accuracy)}m` : (geoErr || 'Đang lấy vị trí…')) : '';
+  if (st || cfg.gps || cfg.addrFixed) {
+    const a = st ? st.addrLine : (cfg.addrFixed || (cfg.addr ? addr : ''));
+    const g = st ? st.geoLine : (cfg.gps ? (geo ? `${geo.latitude.toFixed(5)}, ${geo.longitude.toFixed(5)} ±${Math.round(geo.accuracy)}m` : (geoErr || 'Đang lấy vị trí…')) : '');
     const ps = u * 2; setFont(ps, 500);
     for (const line of [g, a].filter(Boolean)) { setFont(ps, 500); const l = ellipsis(line, maxW), lw2 = ctx.measureText(l).width;
       rows.push({h: ps, w: lw2, draw: (x, y, hh) => { setFont(ps, 500); ctx.fillStyle = '#d6d6d6'; ctx.textAlign = 'left'; ctx.fillText(l, x, y + hh * 0.85); }}); }
   }
   // Hàng cuối: mã xác thực
-  const vc = shotCode || (recording && recMeta ? recMeta.vcode : '');
+  const vc = st ? st.vcode : (shotCode || (recording && recMeta ? recMeta.vcode : ''));
   if (vc) { const vs = u * 2.1, vt = 'Mã xác thực: ' + vc; setFont(vs, 700); const vw2 = ctx.measureText('✓ ' + vt).width + u * 1.6;
     rows.push({h: vs * 1.5, w: vw2, draw: (x, y, hh) => {
       ctx.fillStyle = 'rgba(110,231,160,.16)'; rr(x, y, vw2, hh, u * 0.6); ctx.fill();
@@ -1045,6 +1061,224 @@ function stopSerialScan() {
 $('btnSerialScan').onclick = startSerialScan;
 $('btnSerialStop').onclick = stopSerialScan;
 
+/* ---------------- Tải video lên (video quay bằng camera gốc của điện thoại) ----------------
+   1) Đọc giờ quay + vị trí nằm trong file (mvhd creation_time, ©xyz/ISO6709). Giờ KHÔNG chỉnh tay được.
+      – Quay qua nút "Quay bằng camera điện thoại": thời điểm quay phải nằm giữa lúc app mở camera và lúc nhận video
+        (đối chiếu giờ máy chủ) → in "✓ giờ chuẩn".
+      – Chọn video có sẵn: in "giờ theo file" (chưa xác minh).
+   2) Tua video để quét mã vận đơn, mã seri (mã vạch + đọc chữ S/N).
+   3) Phát lại video, vẽ khung thông tin lên từng khung hình, ghi lại 12 Mbps → lưu + tải lên Drive như video quay trong app. */
+const imp = {busy: false, cancel: false, tOpen: 0, tRet: 0, viaCam: false, syncBefore: null, camWasOn: false};
+const impHTML = html => { $('impBody').innerHTML = html; };
+function impProgress(label, frac) { const b = $('impBarFill'), l = $('impLabel'); if (b) b.style.width = Math.round(Math.max(0, Math.min(1, frac)) * 100) + '%'; if (l && label) l.textContent = label; }
+function openImport() {
+  if (recording) { toast('Hãy dừng quay trước khi tải video lên', 3000); return; }
+  if (imp.busy) { $('dlgImport').classList.add('on'); return; }
+  impHTML(`<p class="impnote">Quay bằng <b>camera gốc của điện thoại</b> để có video nét nhất. App sẽ tự quét <b>mã vận đơn</b> và <b>mã seri</b> trong video, rồi in đủ ngày giờ, mã, shop, seri, vị trí và mã xác thực lên video.</p>
+    <button class="btn" id="impBtnCam" type="button" style="width:100%"><svg class="ic"><use href="#i-cam"/></svg>Quay bằng camera điện thoại</button>
+    <p class="impnote">Giờ quay được đối chiếu với giờ chuẩn của máy chủ → video ghi <b style="color:#6ee7a0">✓ giờ chuẩn</b>. Nên quay rõ phiếu gửi hàng và tem S/N trong video.</p>
+    <button class="btn ghost" id="impBtnPick" type="button" style="width:100%"><svg class="ic"><use href="#i-film"/></svg>Chọn video có sẵn</button>
+    <p class="impnote">Giờ lấy theo dữ liệu bên trong file video, video ghi <b style="color:#fbbf24">giờ theo file</b> (chưa xác minh).</p>`);
+  $('impBtnCam').onclick = () => {
+    imp.viaCam = true; imp.syncBefore = sync ? {...sync} : null; imp.tOpen = now().getTime();
+    imp.camWasOn = !!stream; stopCam();   // nhường camera cho ứng dụng máy ảnh
+    $('impCam').click();
+  };
+  $('impBtnPick').onclick = () => { imp.viaCam = false; imp.syncBefore = sync ? {...sync} : null; $('impPick').click(); };
+  $('dlgImport').classList.add('on');
+}
+$('btnImport').onclick = openImport;
+$('btnImpClose').onclick = () => { if (imp.busy) { if (confirmCancel()) { imp.cancel = true; } return; } $('dlgImport').classList.remove('on'); restoreCam(); };
+let cancelAsk = 0;
+function confirmCancel() { const t = Date.now(); if (t - cancelAsk < 3000) return true; cancelAsk = t; toast('Bấm ✕ lần nữa để huỷ xử lý video'); return false; }
+async function restoreCam() { if (imp.camWasOn && !stream) { imp.camWasOn = false; try { await startCam(); $('cover').style.display = 'none'; } catch {} } }
+$('impCam').addEventListener('change', async e => {
+  const f = e.target.files && e.target.files[0]; e.target.value = '';
+  if (!f) { restoreCam(); return; }
+  await syncTime(false);                       // giờ chuẩn lúc nhận video
+  imp.tRet = sync ? now().getTime() : (imp.syncBefore ? Date.now() - imp.syncBefore.dev : Date.now());
+  impAnalyze(f);
+});
+$('impPick').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (f) impAnalyze(f); });
+
+// Đọc hộp moov của MP4/MOV: giờ tạo (mvhd) và toạ độ (©xyz / ISO6709)
+async function readMp4Meta(file) {
+  const out = {created: null, dur: null, loc: null};
+  try {
+    let off = 0, moov = null;
+    for (let i = 0; i < 64 && off + 8 <= file.size; i++) {
+      const dv = new DataView(await file.slice(off, off + 16).arrayBuffer());
+      let bs = dv.getUint32(0); const type = String.fromCharCode(dv.getUint8(4), dv.getUint8(5), dv.getUint8(6), dv.getUint8(7));
+      if (bs === 1 && dv.byteLength >= 16) bs = Number(dv.getBigUint64(8)); else if (bs === 0) bs = file.size - off;
+      if (type === 'moov') { moov = new Uint8Array(await file.slice(off, off + Math.min(bs, 48e6)).arrayBuffer()); break; }
+      if (bs < 8) break; off += bs;
+    }
+    if (!moov) return out;
+    const txt = new TextDecoder('latin1').decode(moov);
+    const i = txt.indexOf('mvhd');
+    if (i > 0) {
+      const dv = new DataView(moov.buffer, moov.byteOffset + i + 4), ver = dv.getUint8(0);
+      let ct, ts, du;
+      if (ver === 1) { ct = Number(dv.getBigUint64(4)); ts = dv.getUint32(20); du = Number(dv.getBigUint64(24)); }
+      else { ct = dv.getUint32(4); ts = dv.getUint32(12); du = dv.getUint32(16); }
+      if (ct > 2082844800 + 1420070400) out.created = (ct - 2082844800) * 1000;   // sau năm 2015
+      if (ts) out.dur = du / ts;
+    }
+    const m = txt.match(/([+-]\d{1,2}\.\d{3,})([+-]\d{1,3}\.\d{3,})/);
+    if (m && Math.abs(+m[1]) <= 90 && Math.abs(+m[2]) <= 180 && !(+m[1] === 0 && +m[2] === 0)) out.loc = {lat: +m[1], lon: +m[2]};
+  } catch {}
+  return out;
+}
+async function reverseGeo(lat, lon) {
+  try {
+    const r = await withTimeout(fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&addressdetails=1&accept-language=vi&lat=${lat}&lon=${lon}`), 6000);
+    const j = await r.json();
+    return j && j.display_name ? j.display_name.split(',').map(s => s.trim()).filter(s => s && !/^\d{5,6}$/.test(s) && s !== 'Việt Nam').join(', ') : '';
+  } catch { return ''; }
+}
+function seekTo(v, t) { return new Promise(r => { let done = false; const fin = () => { if (done) return; done = true; v.removeEventListener('seeked', fin); r(); }; v.addEventListener('seeked', fin); v.currentTime = t; setTimeout(fin, 4000); }); }
+function loadVideo(file) {
+  return new Promise((ok, no) => {
+    const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto';
+    v.onloadeddata = () => ok(v); v.onerror = () => no(new Error('Không mở được video này'));
+    setTimeout(() => no(new Error('Mở video quá lâu')), 20000);
+    v.src = URL.createObjectURL(file);
+  });
+}
+async function scanVideo(v) {
+  if (!detector) await initScanner();
+  const dur = v.duration, n = Math.min(90, Math.max(10, Math.ceil(dur / 0.6)));
+  const tv = new Map(), sv = new Map();
+  const c = document.createElement('canvas'), cx = c.getContext('2d', {willReadFrequently: true});
+  const k = Math.min(1, 1920 / Math.max(v.videoWidth, v.videoHeight)); c.width = Math.round(v.videoWidth * k); c.height = Math.round(v.videoHeight * k);
+  for (let i = 0; i < n && !imp.cancel; i++) {
+    await seekTo(v, (i + 0.5) * dur / n); cx.drawImage(v, 0, 0, c.width, c.height);
+    for (const d of [detector, detector2]) {
+      if (!d) continue;
+      try { for (const b of await d.detect(c)) { const t = clean(b.rawValue), qr = /qr|matrix/.test(b.format); if (!/^[A-Z0-9-]{6,40}$/.test(t)) continue;
+        if (isTracking(t)) tv.set(t, (tv.get(t) || 0) + (qr ? 2 : 1)); else if (isSerial(t)) sv.set(t, (sv.get(t) || 0) + 1); } } catch {}
+    }
+    impProgress(`Đang quét mã vận đơn và mã seri… ${i + 1}/${n}`, (i + 1) / n * (cfg.serialOn ? 0.6 : 1));
+  }
+  const code = [...tv].filter(([, n2]) => n2 >= 2).sort((a, b) => b[1] - a[1]).map(x => x[0])[0] || '';
+  let sers = [...sv].filter(([, n2]) => n2 >= 2).sort((a, b) => b[1] - a[1]).map(x => x[0]);
+  // Không đọc được mã vạch seri → đọc chữ "S/N: …" trên các khung hình
+  if (!sers.length && cfg.serialOn && !imp.cancel) {
+    impProgress('Đang đọc chữ S/N trên tem (lần đầu tải bộ đọc chữ ~6 MB)…', 0.6);
+    const w = await loadOCR();
+    if (w) {
+      const m = Math.min(24, n), votes = new Map(), c2 = document.createElement('canvas'), k2 = Math.min(1, 1600 / Math.max(c.width, c.height));
+      c2.width = Math.round(c.width * k2); c2.height = Math.round(c.height * k2);
+      for (let i = 0; i < m && !imp.cancel; i++) {
+        await seekTo(v, (i + 0.5) * dur / m); c2.getContext('2d', {willReadFrequently: true}).drawImage(v, 0, 0, c2.width, c2.height);
+        const r = await ocrSerial(c2);
+        if (r) { const n2 = (votes.get(r.sn) || 0) + 1; votes.set(r.sn, n2); if (n2 >= 2) { sers = [r.sn]; break; } }
+        impProgress(`Đang đọc chữ S/N trên tem… ${i + 1}/${m}`, 0.6 + 0.4 * (i + 1) / m);
+      }
+    }
+  }
+  return {code, serials: sers};
+}
+async function impAnalyze(file) {
+  imp.busy = true; imp.cancel = false;
+  $('dlgImport').classList.add('on');
+  impHTML(`<p id="impLabel" class="impnote">Đang mở video…</p><div class="impbar"><i id="impBarFill"></i></div><p class="impnote">Giữ màn hình mở trong lúc app xử lý.</p>`);
+  let v;
+  try {
+    v = await loadVideo(file);
+    const meta = await readMp4Meta(file), dur = v.duration;
+    if (!isFinite(dur) || dur <= 0) throw new Error('Không đọc được độ dài video');
+    // Giờ bắt đầu quay theo đồng hồ điện thoại: ưu tiên giờ ghi trong file, đối chiếu với giờ sửa file (lúc quay xong)
+    let startPhone = file.lastModified - dur * 1000, how = 'thời điểm lưu file';
+    if (meta.created && Math.abs(meta.created - startPhone) < 5 * 60e3) { startPhone = meta.created; how = 'dữ liệu trong file'; }
+    const ref = imp.syncBefore || sync, dev = ref ? ref.dev : null;
+    const start = dev != null ? startPhone - dev : startPhone;
+    const verified = imp.viaCam && dev != null && imp.tOpen && imp.tRet && start >= imp.tOpen - 15000 && start + dur * 1000 <= imp.tRet + 15000;
+    let loc = meta.loc ? {lat: meta.loc.lat, lon: meta.loc.lon, src: 'file'} : (verified && geo ? {lat: geo.latitude, lon: geo.longitude, acc: geo.accuracy, src: 'live'} : null);
+    const res = await scanVideo(v);
+    if (imp.cancel) throw new Error('Đã huỷ');
+    let addrLine = cfg.addrFixed || '';
+    if (!addrLine && loc && cfg.addr) addrLine = loc.src === 'live' && addr ? addr : await reverseGeo(loc.lat, loc.lon);
+    impReview(file, v, {start, startPhone, dev, how, verified, loc, addrLine, dur, ...res});
+  } catch (e) {
+    imp.busy = false; if (v) URL.revokeObjectURL(v.src);
+    impHTML(`<p class="impnote" style="color:#fca5a5">${esc(e.message || 'Lỗi xử lý video')}. Nếu video quay ở chế độ HEVC/8K, hãy quay lại ở 1080p hoặc 4K thường.</p><button class="btn ghost" type="button" id="impBack" style="width:100%">Quay lại</button>`);
+    $('impBack').onclick = openImport; restoreCam();
+  }
+}
+function impReview(file, v, r) {
+  const fullStart = new Date(r.start), mk = r.verified ? '<b style="color:#6ee7a0">✓ giờ chuẩn – đã đối chiếu máy chủ</b>' : '<b style="color:#fbbf24">giờ theo file – chưa xác minh</b>';
+  const locTxt = r.loc ? `${r.loc.lat.toFixed(5)}, ${r.loc.lon.toFixed(5)} (${r.loc.src === 'file' ? 'trong file video' : 'GPS lúc quay'})` : 'Không có toạ độ trong file';
+  const c = document.createElement('canvas'); const k = Math.min(1, 900 / Math.max(v.videoWidth, v.videoHeight)); c.width = v.videoWidth * k; c.height = v.videoHeight * k;
+  seekTo(v, Math.min(1, v.duration / 2)).then(() => { c.getContext('2d').drawImage(v, 0, 0, c.width, c.height); const im = $('impThumb'); if (im) im.src = c.toDataURL('image/jpeg', 0.8); });
+  impHTML(`<img id="impThumb" class="impprev" alt="">
+    <p class="impnote">${v.videoWidth}×${v.videoHeight} · ${fDur(r.dur * 1000)} · ${(file.size / 1048576).toFixed(1)} MB</p>
+    <label class="field"><span>Mã vận đơn ${r.code ? '(đã quét được)' : '(không tìm thấy – nhập tay)'}</span><input id="impCode" value="${esc(r.code)}" autocapitalize="characters" spellcheck="false" style="text-transform:uppercase;font-weight:700"></label>
+    <label class="field"><span>Mã seri ${r.serials.length ? '(đã quét được)' : '(không tìm thấy – nhập tay nếu có)'} – nhiều seri cách nhau dấu phẩy</span><input id="impSer" value="${esc(r.serials.join(', '))}" autocapitalize="characters" spellcheck="false" style="text-transform:uppercase;font-weight:700;color:#bae6fd"></label>
+    <div class="syncinfo">Giờ quay: <b>${fFull(fullStart)}</b> · ${mk}<br>Nguồn giờ: ${esc(r.how)}<br>Vị trí: ${esc(locTxt)}${r.addrLine ? '<br>' + esc(r.addrLine) : ''}</div>
+    <div class="row"><label for="impKeep">Lưu thêm bản gốc (không chèn chữ)<small>Tải cả file gốc lên Drive – dung lượng gấp đôi</small></label><input type="checkbox" class="sw" id="impKeep"></div>
+    <button class="btn" id="impGo" type="button" style="width:100%;margin-top:10px"><svg class="ic"><use href="#i-check"/></svg>Tạo video có thông tin &amp; lưu</button>`);
+  $('impGo').onclick = () => {
+    const code = clean($('impCode').value), sers = $('impSer').value.split(/[,;\s]+/).map(clean).filter(s => /^[A-Z0-9][A-Z0-9./-]{2,39}$/.test(s));
+    if (cfg.requireCode && !code) { toast('Nhập mã vận đơn trước'); $('impCode').focus(); return; }
+    impBurn(file, v, {...r, code, serials: [...new Set(sers)], keep: $('impKeep').checked});
+  };
+}
+async function impBurn(file, v, r) {
+  // AudioContext phải tạo ngay trong lúc bấm nút
+  let ac = null; try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch {}
+  impHTML(`<canvas id="impCv" class="impprev"></canvas><p id="impLabel" class="impnote">Đang tạo video có thông tin…</p><div class="impbar"><i id="impBarFill"></i></div><p class="impnote">Giữ màn hình mở. Video được phát lại một lần để in thông tin, mất thời gian bằng độ dài video.</p>`);
+  const vcode = newCode(), W0 = v.videoWidth, H0 = v.videoHeight, k = Math.min(1, 1920 / Math.max(W0, H0));
+  const W = Math.round(W0 * k / 2) * 2, H = Math.round(H0 * k / 2) * 2;
+  const oc = $('impCv'); oc.width = W; oc.height = H; const ox = oc.getContext('2d', {alpha: false});
+  const ovc = document.createElement('canvas'); ovc.width = W; ovc.height = H; const ovx = ovc.getContext('2d');
+  const st = {d: new Date(r.start), code: r.code, serials: r.serials, vcode,
+    mark: r.verified ? {text: '✓ giờ chuẩn', color: '#6ee7a0'} : {text: 'giờ theo file', color: '#fbbf24'},
+    geoLine: r.loc ? `${r.loc.lat.toFixed(5)}, ${r.loc.lon.toFixed(5)}${r.loc.acc ? ' ±' + Math.round(r.loc.acc) + 'm' : ''}` : (cfg.gps ? 'Không có vị trí trong file' : ''), addrLine: r.addrLine};
+  let lastSec = -1;
+  const paint = mediaTime => {
+    ox.imageSmoothingQuality = 'high'; ox.drawImage(v, 0, 0, W, H);
+    const sec = Math.floor(mediaTime);
+    if (sec !== lastSec) { lastSec = sec; st.d = new Date(r.start + mediaTime * 1000); ovx.clearRect(0, 0, W, H); const saved = ctx; ctx = ovx; try { drawOverlay(W, H, false, st); } finally { ctx = saved; } }
+    ox.drawImage(ovc, 0, 0);
+  };
+  await seekTo(v, 0); paint(0);
+  const out = oc.captureStream(30);
+  try { if (ac) { v.muted = false; v.volume = 1; const sn = ac.createMediaElementSource(v), dst = ac.createMediaStreamDestination(); sn.connect(dst); dst.stream.getAudioTracks().forEach(t => out.addTrack(t)); await ac.resume(); } } catch { v.muted = true; }
+  const mime = pickMime(), mbps = Math.max(+cfg.hqBitrate || 12, +cfg.bitrate || 8);
+  let mr; try { mr = new MediaRecorder(out, {mimeType: mime || undefined, videoBitsPerSecond: mbps * 1e6, audioBitsPerSecond: 128000}); } catch { mr = new MediaRecorder(out); }
+  const parts = []; mr.ondataavailable = e => { if (e.data && e.data.size) parts.push(e.data); };
+  const finished = new Promise(res => { mr.onstop = res; });
+  const onVis = () => { if (document.visibilityState === 'hidden') { v.pause(); try { mr.pause(); } catch {} } else { try { mr.resume(); } catch {} v.play().catch(() => {}); } };
+  document.addEventListener('visibilitychange', onVis);
+  const frame = (t, md) => { if (imp.cancel) return; paint(md && md.mediaTime != null ? md.mediaTime : v.currentTime); impProgress(`Đang tạo video có thông tin… ${Math.round(v.currentTime / v.duration * 100)}%`, v.currentTime / v.duration); if (!v.ended) v.requestVideoFrameCallback(frame); };
+  keepAwake(); mr.start(1000);
+  if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(frame);
+  else { const tick = () => { if (v.ended || imp.cancel) return; frame(0, null); requestAnimationFrame(tick); }; requestAnimationFrame(tick); }
+  try { await v.play(); } catch { v.muted = true; await v.play().catch(() => {}); }
+  await new Promise(res => { v.onended = res; const iv = setInterval(() => { if (imp.cancel || v.ended) { clearInterval(iv); res(); } }, 300); });
+  try { mr.stop(); } catch {}
+  await finished;
+  document.removeEventListener('visibilitychange', onVis);
+  try { if (ac) ac.close(); } catch {}
+  if (imp.cancel) { imp.busy = false; URL.revokeObjectURL(v.src); impHTML('<p class="impnote">Đã huỷ.</p>'); restoreCam(); return; }
+  const type = (mr.mimeType || mime || 'video/webm').split(';')[0], blob = new Blob(parts, {type});
+  const meta = {codes: r.code ? [r.code] : [], serials: r.serials, shop: cfg.shop, shown: new Date(r.start), real: new Date(r.startPhone),
+    time: r.verified ? {ok: true, dev: Math.round(r.dev), acc: 1000} : {ok: false, dev: r.dev != null ? Math.round(r.dev) : null, src: 'file'},
+    vcode, hq: true, mbps, source: imp.viaCam ? 'camera-app' : 'gallery', importedAt: now(), origName: file.name,
+    lat: r.loc ? r.loc.lat : null, lon: r.loc ? r.loc.lon : null, acc: r.loc && r.loc.acc ? r.loc.acc : null, addr: r.addrLine, mime: type};
+  await saveVideo(blob, meta, r.dur * 1000);
+  if (r.keep) {
+    const ext = (file.name.split('.').pop() || 'mp4').toLowerCase().replace(/[^a-z0-9]/g, '') || 'mp4';
+    const base = (r.code ? safeName(r.code) : 'CHUA-CO-MA_' + stamp(new Date(r.start))) + '_goc';
+    const it = {id: Date.now().toString(36) + 'g', kind: 'original', name: `${base}.${ext}`, base, ext, blob: file, size: file.size, dur: r.dur * 1000, meta: {...meta, mime: file.type || 'video/mp4'}, sha256: await sha256(file), status: 'wait', created: Date.now(), link: '', err: ''};
+    items.unshift(it); await persist(it); renderList(); if (cfg.autoUp) uploadQueue(false);
+  }
+  imp.busy = false; URL.revokeObjectURL(v.src);
+  impHTML(`<p class="impnote" style="color:#6ee7a0;font-size:15px"><b>Đã tạo xong video ${esc(r.code || '')}</b></p><p class="impnote">Video đã được lưu${cfg.autoUp && cfg.clientId ? ' và đang tải lên Google Drive' : ''}. Xem trong mục <b>Đã lưu</b>.</p><button class="btn" id="impDone" type="button" style="width:100%">Xong</button>`);
+  $('impDone').onclick = () => { $('dlgImport').classList.remove('on'); restoreCam(); };
+}
+
 /* ---------------- Chụp ảnh ---------------- */
 let shooting = false;
 function withTimeout(p, ms) { return Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('timeout')), ms))]); }
@@ -1221,6 +1455,8 @@ function describe(it) {
 }
 function timeNote(m) {
   const t = m.time || {};
+  if (m.source === 'camera-app' && t.ok) return 'Giờ chuẩn – video quay bằng camera gốc của điện thoại, thời điểm quay nằm giữa lúc app mở camera và lúc nhận video (đã đối chiếu máy chủ)';
+  if (t.src === 'file') return 'Giờ theo dữ liệu file video (video nhập từ thư viện, chưa xác minh với máy chủ)';
   if (t.ok) return 'Giờ chuẩn đã đối chiếu máy chủ' + (Math.abs(t.dev) >= 2000 ? ` (đồng hồ điện thoại ${fmtDev(t.dev)})` : ' (đồng hồ điện thoại đúng giờ)');
   return 'Giờ điện thoại – chưa đối chiếu máy chủ (không có mạng)';
 }
@@ -1351,7 +1587,7 @@ function renderList() {
   body.innerHTML = items.map(it => {
     const [lb, cls] = ST[it.status] || ST.wait;
     return `<div class="item" data-id="${esc(it.id)}">
-      <div class="top2">${it.kind === 'photo' && it.thumb && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(it.thumb) ? `<img class="thumb" alt="" src="${it.thumb}">` : ''}<div class="n"><span class="kind">${it.kind === 'photo' ? 'ẢNH' : (it.meta.hq ? 'VIDEO HQ' : 'VIDEO')}</span>${esc(it.name)}</div></div>
+      <div class="top2">${it.kind === 'photo' && it.thumb && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(it.thumb) ? `<img class="thumb" alt="" src="${it.thumb}">` : ''}<div class="n"><span class="kind">${it.kind === 'photo' ? 'ẢNH' : it.kind === 'original' ? 'BẢN GỐC' : it.meta.source ? 'VIDEO NHẬP' : (it.meta.hq ? 'VIDEO HQ' : 'VIDEO')}</span>${esc(it.name)}</div></div>
       <div class="m">${esc(fFull(new Date(it.meta.shown)))} · ${it.kind === 'photo' ? `${it.w}×${it.h}` : fDur(it.dur)} · ${(it.size / 1048576).toFixed(1)} MB${it.meta.serials && it.meta.serials.length ? ' · Seri: ' + esc(it.meta.serials.join(', ')) : ''}${it.meta.vcode ? ' · Mã XT: ' + esc(it.meta.vcode) : ''}${it.meta.time && it.meta.time.ok ? ' · ✓ giờ chuẩn' : it.meta.time ? ' · giờ điện thoại' : ''}${it.err ? ' · ' + esc(it.err) : ''}${it.logged ? ' · Đã ghi sổ' : it.sheetErr ? ' · ' + esc(it.sheetErr) : ''}</div>
       <div class="a"><span class="st ${cls}">${lb}</span>
         ${it.blob ? '<button class="btn sm ghost" data-a="dl" type="button"><svg class="ic"><use href="#i-dl"/></svg>Tải về</button>' : ''}
@@ -1395,7 +1631,7 @@ $('btnUpAll').onclick = uploadAllNow;
 document.querySelectorAll('.ovl').forEach(o => o.addEventListener('click', e => { if (e.target === o) o.classList.remove('on'); }));
 
 /* ---------------- Cập nhật phiên bản ---------------- */
-const APP_VERSION = '2.9';
+const APP_VERSION = '3.0';
 const verNum = v => String(v).split('.').map(n => parseInt(n, 10) || 0);
 function newer(a, b) { const x = verNum(a), y = verNum(b); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let latest = null, updDismissed = '';
@@ -1504,7 +1740,7 @@ addEventListener('beforeunload', e => { if (recording || uploading) { e.preventD
   renderList(); paintSheetBtn(); paintTime(); syncTime(false);
   requestAnimationFrame(loop);
   const waitGis = setInterval(() => { if (window.google && google.accounts) { clearInterval(waitGis); driveChip(); if (tokenOk()) uploadQueue(false); } }, 500);
-  window.__cdh = {get items() { return items; }, get cfg() { return cfg; }, handleCodes, get scanKind() { return scanKind; }, get curCode() { return curCode; }, get recording() { return recording; }};
+  window.__cdh = {get items() { return items; }, get cfg() { return cfg; }, handleCodes, get scanKind() { return scanKind; }, get curCode() { return curCode; }, get recording() { return recording; }, get imp() { return imp; }};
 })();
 }
 </script>
