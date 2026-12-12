@@ -73,6 +73,8 @@ button.chip{cursor:pointer}
 #serialBtns{position:absolute;left:50%;top:calc(100% + 10px);transform:translateX(-50%);display:flex;gap:8px;pointer-events:auto;white-space:nowrap}
 #serialRaw{position:absolute;left:0;right:0;top:calc(100% + 62px);text-align:center;font-style:normal;font-size:12px;color:#a5f3fc;text-shadow:0 1px 2px #000;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .scanning #scanBox{display:none!important}
+#focusRing{position:absolute;width:74px;height:74px;margin:-37px 0 0 -37px;border:2px solid #ffc400;border-radius:50%;pointer-events:none;opacity:0;transition:opacity .2s,transform .3s;z-index:5}
+#focusRing.on{opacity:1;transform:scale(.8)}
 #flashFx{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:6}
 #flashFx.go{animation:fx .35s ease-out}@keyframes fx{from{opacity:.85}to{opacity:0}}
 .impprev{width:100%;max-height:38dvh;object-fit:contain;background:#000;border-radius:12px;display:block;margin:6px 0}
@@ -156,6 +158,7 @@ code{background:#24262b;padding:1px 5px;border-radius:5px;overflow-wrap:anywhere
     <canvas id="view"></canvas>
     <div id="scanBox"></div>
     <div id="toast"></div>
+    <div id="focusRing"></div>
     <div id="flashFx"></div>
     <div id="serialBox"><span id="serialHint">Đưa dòng chữ S/N vào khung xanh</span><div id="serialBtns"><button class="btn sm" id="btnSerialPhoto" type="button" style="background:#0e7490"><svg class="ic"><use href="#i-cam"/></svg>Chụp bằng máy ảnh</button><button class="btn sm" id="btnSerialStop" type="button" style="background:#334155">Huỷ</button></div><em id="serialRaw"></em></div>
     <input type="file" id="serialFile" accept="image/*" capture="environment" hidden>
@@ -233,8 +236,10 @@ code{background:#24262b;padding:1px 5px;border-radius:5px;overflow-wrap:anywhere
       </div>
 
       <div class="grp"><h3>Video</h3>
-        <div class="row"><label>Độ phân giải</label><select id="sRes"><option value="720">720p</option><option value="1080">1080p (khuyên dùng)</option></select></div>
-        <div class="row"><label>Chất lượng</label><select id="sBitrate"><option value="4">Tiết kiệm · ~30 MB/phút</option><option value="8">Nét cao (khuyên dùng) · ~60 MB/phút</option><option value="12">Rất nét · ~90 MB/phút</option></select></div>
+        <div class="row"><label>Độ phân giải</label><select id="sRes"><option value="1080">1080p Full HD</option><option value="1440">2K 1440p (nét hơn)</option><option value="2160">4K 2160p (nét nhất, nặng)</option></select></div>
+        <div class="row"><label>Chất lượng</label><select id="sBitrate"><option value="4">Tiết kiệm</option><option value="8">Nét cao (khuyên dùng)</option><option value="12">Rất nét</option><option value="16">Siêu nét</option></select></div>
+        <div class="row"><label for="sSharp">Làm nét hình (GPU)<small>Làm sắc cạnh chữ trên phiếu, tem seri – không làm chậm máy</small></label><input type="checkbox" class="sw" id="sSharp"></div>
+        <small style="color:var(--mute)">Bitrate thực tế tăng theo độ phân giải: 2K ×1,6 · 4K ×3. Khi đủ mã vận đơn + seri (HQ): 1080p 12 Mbps · 2K 20 Mbps · 4K 35 Mbps. Chạm vào màn hình camera để lấy nét đúng chỗ.</small>
         <div class="row"><label>Tự dừng sau</label><select id="sMax"><option value="3">3 phút</option><option value="5">5 phút</option><option value="10">10 phút</option><option value="20">20 phút</option><option value="0">Không giới hạn</option></select></div>
       </div>
 
@@ -301,14 +306,15 @@ const DEF = {shop:'HARMANKARDON', gps:true, addr:true, addrFixed:'', reqSync:tru
   autoRec:true, autoStop:true, requireCode:true, beep:true, regex:'^SPXVN\\d{10,13}[A-Z]?$',
   serialOn:true, serialRe:'^(?=.*\\d)[A-Z0-9-]{6,32}$',
   res:'1080', bitrate:'8', maxMin:'10', clientId:'', folder:'Video Đóng Hàng', dayFolder:true, autoUp:true, keepLocal:false,
-  sheetOn:true, shareLink:true, recStart:'both', hqBitrate:'12', ver:6};
+  sheetOn:true, shareLink:true, recStart:'both', hqBitrate:'12', sharpen:true, ver:7};
 let cfg = {...DEF};
 try { Object.assign(cfg, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch {}
 if ((+cfg.ver || 0) < 3) { cfg.regex = DEF.regex; cfg.res = DEF.res; cfg.bitrate = DEF.bitrate; }
 delete cfg.timeMode; delete cfg.timeOffset;
 if ((+cfg.ver || 0) < 5) { if (['2.5', '4', '6'].includes(String(cfg.bitrate))) cfg.bitrate = '8'; cfg.res = '1080'; }
 if ((+cfg.ver || 0) < 6) { cfg.shareLink = true; cfg.recStart = 'both'; }
-cfg.ver = 6;
+if ((+cfg.ver || 0) < 7) { cfg.sharpen = true; if (!['1080', '1440', '2160'].includes(String(cfg.res))) cfg.res = '1080'; }
+cfg.ver = 7;
 const saveCfg = () => { try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch {} };
 
 /* ---------------- Thời gian ---------------- */
@@ -414,7 +420,10 @@ async function startCam() {
   let caps = {}; try { caps = vtrack.getCapabilities ? vtrack.getCapabilities() : {}; } catch {}
   $('btnTorch').style.visibility = caps.torch ? 'visible' : 'hidden';
   await new Promise(r => vid.readyState >= 2 ? r() : vid.addEventListener('loadeddata', r, {once: true}));
+  try { await vtrack.applyConstraints({frameRate: {ideal: 30, min: 24}}); } catch {}
   sizeCanvas();
+  const got = Math.min(vid.videoWidth, vid.videoHeight);
+  if (got && got < +cfg.res - 10) toast(`Camera chỉ hỗ trợ ${vid.videoWidth}×${vid.videoHeight} trên trình duyệt – đang dùng mức cao nhất có thể`, 4000);
   $('btnRec').disabled = false; $('btnShot').disabled = false;
   keepAwake();
 }
@@ -440,13 +449,79 @@ function placeScanBox() {
   Object.assign(box.style, {display: 'block', left: ox + r.x * k + 'px', top: oy + r.y * k + 'px', width: r.w * k + 'px', height: r.h * k + 'px'});
 }
 addEventListener('resize', placeScanBox);
+// Chạm để lấy nét: lấy nét + đo sáng tại điểm chạm, 4 giây sau trở lại lấy nét liên tục
+let focusT = null;
+cv.addEventListener('click', async e => {
+  if (!vtrack || !cv.width) return;
+  const st = $('stage').getBoundingClientRect(), k = Math.min(st.width / cv.width, st.height / cv.height);
+  const ox = (st.width - cv.width * k) / 2, oy = (st.height - cv.height * k) / 2;
+  const x = (e.clientX - st.left - ox) / (cv.width * k), y = (e.clientY - st.top - oy) / (cv.height * k);
+  if (x < 0 || x > 1 || y < 0 || y > 1) return;
+  const ring = $('focusRing'); ring.style.left = (e.clientX - st.left) + 'px'; ring.style.top = (e.clientY - st.top) + 'px';
+  ring.classList.remove('on'); void ring.offsetWidth; ring.classList.add('on'); setTimeout(() => ring.classList.remove('on'), 900);
+  let caps = {}; try { caps = vtrack.getCapabilities ? vtrack.getCapabilities() : {}; } catch {}
+  const adv = {pointsOfInterest: [{x, y}]};
+  if (caps.focusMode && caps.focusMode.includes('single-shot')) adv.focusMode = 'single-shot';
+  if (caps.exposureMode && caps.exposureMode.includes('continuous')) adv.exposureMode = 'continuous';
+  try { await vtrack.applyConstraints({advanced: [adv]}); } catch { try { await vtrack.applyConstraints({advanced: [{pointsOfInterest: [{x, y}]}]}); } catch {} }
+  clearTimeout(focusT);
+  focusT = setTimeout(() => { try { if (caps.focusMode && caps.focusMode.includes('continuous')) vtrack.applyConstraints({advanced: [{focusMode: 'continuous'}]}); } catch {} }, 4000);
+});
 
 /* ---------------- Vẽ khung hình + chữ ---------------- */
+// Bitrate theo độ phân giải (số Mbps chọn trong Cài đặt là cho 1080p)
+const RES_K = {1080: 1, 1440: 1.6, 2160: 3}, HQ_MBPS = {1080: 12, 1440: 20, 2160: 35};
+function resKey(w, h) { const s = Math.min(w, h); return s >= 2000 ? 2160 : s >= 1300 ? 1440 : 1080; }
+function normalMbps(w, h) { return Math.round((+cfg.bitrate || 8) * RES_K[resKey(w, h)]); }
+function hqMbps(w, h) { return Math.max(HQ_MBPS[resKey(w, h)], normalMbps(w, h)); }
+// Giới hạn thời lượng theo dung lượng (giữ mỗi video ≤ ~600 MB để không tràn bộ nhớ điện thoại)
+function maxSecFor(mbps) { const capSec = Math.floor(600 * 8 / mbps); return Math.max(60, +cfg.maxMin > 0 ? Math.min(+cfg.maxMin * 60, capSec) : capSec); }
+
+/* Làm nét hình bằng GPU (WebGL): unsharp mask nhẹ + tăng tương phản một chút, chạy trên card đồ hoạ nên không tốn CPU */
+const glc = document.createElement('canvas');
+let gl = null, glReady = null, glTex = null, glLoc = {};
+function initGL() {
+  if (glReady !== null) return glReady;
+  try {
+    gl = glc.getContext('webgl', {premultipliedAlpha: false, antialias: false, preserveDrawingBuffer: false});
+    if (!gl) return glReady = false;
+    const vs = 'attribute vec2 p;varying vec2 uv;void main(){uv=(p+1.0)*0.5;gl_Position=vec4(p,0.0,1.0);}';
+    const fs = 'precision mediump float;uniform sampler2D t;uniform vec2 px;uniform float k;varying vec2 uv;' +
+      'void main(){vec3 c=texture2D(t,uv).rgb;' +
+      'vec3 b=(texture2D(t,uv+vec2(px.x,0.0)).rgb+texture2D(t,uv-vec2(px.x,0.0)).rgb+texture2D(t,uv+vec2(0.0,px.y)).rgb+texture2D(t,uv-vec2(0.0,px.y)).rgb' +
+      '+texture2D(t,uv+px).rgb+texture2D(t,uv-px).rgb+texture2D(t,uv+vec2(px.x,-px.y)).rgb+texture2D(t,uv+vec2(-px.x,px.y)).rgb)*0.125;' +
+      'vec3 s=c+(c-b)*k;s=(s-0.5)*1.04+0.5;gl_FragColor=vec4(clamp(s,0.0,1.0),1.0);}';
+    const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+    const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(pr);
+    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error('link');
+    gl.useProgram(pr);
+    const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    const pl = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(pl); gl.vertexAttribPointer(pl, 2, gl.FLOAT, false, 0, 0);
+    glTex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, glTex);
+    [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(x => gl.texParameteri(gl.TEXTURE_2D, x, gl.CLAMP_TO_EDGE));
+    [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach(x => gl.texParameteri(gl.TEXTURE_2D, x, gl.LINEAR));
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+    glLoc = {px: gl.getUniformLocation(pr, 'px'), k: gl.getUniformLocation(pr, 'k')};
+    return glReady = true;
+  } catch (e) { console.warn('WebGL sharpen off', e); gl = null; return glReady = false; }
+}
+// Trả về nguồn đã làm nét (canvas WebGL) hoặc chính nguồn gốc nếu tắt/không hỗ trợ
+function sharpened(src, w, h) {
+  if (!cfg.sharpen || !initGL()) return src;
+  try {
+    if (glc.width !== w || glc.height !== h) { glc.width = w; glc.height = h; gl.viewport(0, 0, w, h); }
+    gl.bindTexture(gl.TEXTURE_2D, glTex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, src);
+    gl.uniform2f(glLoc.px, 1 / w, 1 / h); gl.uniform1f(glLoc.k, Math.min(w, h) >= 1400 ? 0.55 : 0.7);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    return glc;
+  } catch { return src; }
+}
 function drawVideo() {
   const W = cv.width, H = cv.height, vw = vid.videoWidth, vh = vid.videoHeight;
   const s = Math.max(W / vw, H / vh), dw = vw * s, dh = vh * s;
   ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(vid, (W - dw) / 2, (H - dh) / 2, dw, dh);
+  ctx.drawImage(sharpened(vid, vw, vh), (W - dw) / 2, (H - dh) / 2, dw, dh);
 }
 function setFont(size, weight) { ctx.font = `${weight} ${size}px ${FONT}`; }
 function text(s, x, y, size, {weight = 600, color = '#fff', align = 'left', max = 0} = {}) {
@@ -564,7 +639,7 @@ function drawFrame() {
 function onVideoFrame() { newFrame = true; vid.requestVideoFrameCallback(onVideoFrame); }
 if (vid.requestVideoFrameCallback) vid.requestVideoFrameCallback(onVideoFrame);
 function loop() {
-  if (!vid.requestVideoFrameCallback || newFrame) { newFrame = false; drawFrame(); }
+  if ((!vid.requestVideoFrameCallback || newFrame) && !imp.busy) { newFrame = false; drawFrame(); }
   requestAnimationFrame(loop);
 }
 
@@ -812,7 +887,7 @@ function startRec() {
   // Chế độ chất lượng cao (HQ): khi đã có đủ mã vận đơn + seri → bitrate cao nhất, tắt quét mã nặng trong lúc quay
   const hq = !!curCode && serials.length > 0;
   hqMode = hq;
-  const mbps = hq ? Math.max(+cfg.bitrate || 8, +cfg.hqBitrate || 12) : (+cfg.bitrate || 8);
+  const mbps = hq ? hqMbps(cv.width, cv.height) : normalMbps(cv.width, cv.height);
   try { rec = new MediaRecorder(recOut, {mimeType: mime || undefined, videoBitsPerSecond: Math.round(mbps * 1e6), audioBitsPerSecond: 128000}); }
   catch { rec = new MediaRecorder(recOut); }
   chunks = [];
@@ -823,7 +898,7 @@ function startRec() {
   recording = true; recT0 = performance.now();
   $('btnRec').classList.add('on'); $('btnFlip').disabled = true; document.body.classList.add('rec');
   clearTimeout(maxTimer);
-  if (+cfg.maxMin > 0) maxTimer = setTimeout(() => { if (recording) { toast('Đã đủ thời lượng tối đa – tự lưu'); stopRec(); } }, +cfg.maxMin * 60e3);
+  maxTimer = setTimeout(() => { if (recording) { toast('Đã đủ thời lượng tối đa – tự lưu'); stopRec(); } }, maxSecFor(mbps) * 1000);
   keepAwake();
 }
 function stopRec() {
@@ -1228,7 +1303,7 @@ async function impBurn(file, v, r) {
   // AudioContext phải tạo ngay trong lúc bấm nút
   let ac = null; try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch {}
   impHTML(`<canvas id="impCv" class="impprev"></canvas><p id="impLabel" class="impnote">Đang tạo video có thông tin…</p><div class="impbar"><i id="impBarFill"></i></div><p class="impnote">Giữ màn hình mở. Video được phát lại một lần để in thông tin, mất thời gian bằng độ dài video.</p>`);
-  const vcode = newCode(), W0 = v.videoWidth, H0 = v.videoHeight, k = Math.min(1, 1920 / Math.max(W0, H0));
+  const vcode = newCode(), W0 = v.videoWidth, H0 = v.videoHeight, k = Math.min(1, (+cfg.res || 1080) * 16 / 9 / Math.max(W0, H0));
   const W = Math.round(W0 * k / 2) * 2, H = Math.round(H0 * k / 2) * 2;
   const oc = $('impCv'); oc.width = W; oc.height = H; const ox = oc.getContext('2d', {alpha: false});
   const ovc = document.createElement('canvas'); ovc.width = W; ovc.height = H; const ovx = ovc.getContext('2d');
@@ -1237,7 +1312,7 @@ async function impBurn(file, v, r) {
     geoLine: r.loc ? `${r.loc.lat.toFixed(5)}, ${r.loc.lon.toFixed(5)}${r.loc.acc ? ' ±' + Math.round(r.loc.acc) + 'm' : ''}` : (cfg.gps ? 'Không có vị trí trong file' : ''), addrLine: r.addrLine};
   let lastSec = -1;
   const paint = mediaTime => {
-    ox.imageSmoothingQuality = 'high'; ox.drawImage(v, 0, 0, W, H);
+    ox.imageSmoothingQuality = 'high'; ox.drawImage(sharpened(v, W0, H0), 0, 0, W, H);
     const sec = Math.floor(mediaTime);
     if (sec !== lastSec) { lastSec = sec; st.d = new Date(r.start + mediaTime * 1000); ovx.clearRect(0, 0, W, H); const saved = ctx; ctx = ovx; try { drawOverlay(W, H, false, st); } finally { ctx = saved; } }
     ox.drawImage(ovc, 0, 0);
@@ -1245,7 +1320,7 @@ async function impBurn(file, v, r) {
   await seekTo(v, 0); paint(0);
   const out = oc.captureStream(30);
   try { if (ac) { v.muted = false; v.volume = 1; const sn = ac.createMediaElementSource(v), dst = ac.createMediaStreamDestination(); sn.connect(dst); dst.stream.getAudioTracks().forEach(t => out.addTrack(t)); await ac.resume(); } } catch { v.muted = true; }
-  const mime = pickMime(), mbps = Math.max(+cfg.hqBitrate || 12, +cfg.bitrate || 8);
+  const mime = pickMime(), mbps = hqMbps(W, H);
   let mr; try { mr = new MediaRecorder(out, {mimeType: mime || undefined, videoBitsPerSecond: mbps * 1e6, audioBitsPerSecond: 128000}); } catch { mr = new MediaRecorder(out); }
   const parts = []; mr.ondataavailable = e => { if (e.data && e.data.size) parts.push(e.data); };
   const finished = new Promise(res => { mr.onstop = res; });
@@ -1631,7 +1706,7 @@ $('btnUpAll').onclick = uploadAllNow;
 document.querySelectorAll('.ovl').forEach(o => o.addEventListener('click', e => { if (e.target === o) o.classList.remove('on'); }));
 
 /* ---------------- Cập nhật phiên bản ---------------- */
-const APP_VERSION = '3.0';
+const APP_VERSION = '3.1';
 const verNum = v => String(v).split('.').map(n => parseInt(n, 10) || 0);
 function newer(a, b) { const x = verNum(a), y = verNum(b); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let latest = null, updDismissed = '';
@@ -1672,7 +1747,7 @@ setInterval(() => checkUpdate(false), 30 * 60e3);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkUpdate(false); });
 
 /* ---------------- Màn hình cài đặt ---------------- */
-const F = {sShop: 'shop', sGps: 'gps', sAddr: 'addr', sAddrFixed: 'addrFixed', sAutoRec: 'autoRec', sAutoStop: 'autoStop', sReq: 'requireCode', sBeep: 'beep', sRegex: 'regex', sRes: 'res', sBitrate: 'bitrate', sMax: 'maxMin', sClient: 'clientId', sFolder: 'folder', sDay: 'dayFolder', sAutoUp: 'autoUp', sLocal: 'keepLocal', sSerialOn: 'serialOn', sSerialRe: 'serialRe', sSheet: 'sheetOn', sShare: 'shareLink', sReqSync: 'reqSync', sScanDebug: 'scanDebug', sRecStart: 'recStart'};
+const F = {sShop: 'shop', sGps: 'gps', sAddr: 'addr', sAddrFixed: 'addrFixed', sAutoRec: 'autoRec', sAutoStop: 'autoStop', sReq: 'requireCode', sBeep: 'beep', sRegex: 'regex', sRes: 'res', sBitrate: 'bitrate', sMax: 'maxMin', sClient: 'clientId', sFolder: 'folder', sDay: 'dayFolder', sAutoUp: 'autoUp', sLocal: 'keepLocal', sSerialOn: 'serialOn', sSerialRe: 'serialRe', sSheet: 'sheetOn', sShare: 'shareLink', sReqSync: 'reqSync', sScanDebug: 'scanDebug', sRecStart: 'recStart', sSharp: 'sharpen'};
 let clockTimer = null;
 function openSettings() {
   for (const [id, k] of Object.entries(F)) { const el = $(id); if (el.type === 'checkbox') el.checked = !!cfg[k]; else el.value = cfg[k]; }

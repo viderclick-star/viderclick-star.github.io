@@ -100,15 +100,20 @@ Phiên đăng nhập Google kéo dài khoảng 1 giờ. Khi hết hạn, video v
 
 ## Chất lượng video & chuẩn khiếu nại Shopee
 
-Video được ghi bằng MP4 H.264 (mở được trên mọi máy), độ phân giải 1080p, 30 khung hình/giây. Trong Cài đặt có 3 mức chất lượng:
+Video được ghi bằng MP4 H.264 (mở được trên mọi máy), 30 khung hình/giây. Trong **Cài đặt → Video**:
 
-| Mức | Bitrate | Dung lượng |
-|---|---|---|
-| Tiết kiệm | 4 Mbps | ~30 MB/phút |
-| **Nét cao (mặc định)** | 8 Mbps | ~60 MB/phút |
-| Rất nét | 12 Mbps | ~90 MB/phút |
+| Độ phân giải | Bitrate thường (mức "Nét cao") | Bitrate HQ (đủ mã vận đơn + seri) | Dung lượng HQ |
+|---|---|---|---|
+| **1080p** (mặc định) | 8 Mbps | 12 Mbps | ~90 MB/phút |
+| **2K 1440p** | 13 Mbps | 20 Mbps | ~150 MB/phút |
+| **4K 2160p** | 24 Mbps | 35 Mbps | ~260 MB/phút |
 
-Camera tự lấy nét, tự chỉnh sáng và cân bằng trắng liên tục. Trong lúc quay, app chỉ quét mã nhẹ (0,75 giây/lần) để điện thoại giữ đủ 30 khung hình/giây.
+- Mức **Chất lượng** (Tiết kiệm / Nét cao / Rất nét / Siêu nét = 4 / 8 / 12 / 16 Mbps cho 1080p) tự nhân lên theo độ phân giải.
+- **Làm nét hình (GPU):** bật sẵn. Bộ lọc chạy trên card đồ hoạ, làm sắc chữ trên phiếu và tem seri mà không làm chậm máy.
+- **Chạm để lấy nét:** chạm vào phiếu hoặc tem trên màn hình camera, vòng tròn vàng hiện ra và camera lấy nét, đo sáng tại đó. 4 giây sau camera trở lại tự lấy nét liên tục.
+- Mỗi video được giới hạn khoảng 600 MB để điện thoại không tràn bộ nhớ (4K HQ tối đa khoảng 2 phút, 1080p HQ khoảng 6 phút). Hết giới hạn app tự lưu.
+- 2K/4K tuỳ camera và trình duyệt có hỗ trợ không. Nếu không, app báo và dùng mức cao nhất có thể. Nếu thấy hình giật ở 4K, chuyển về 2K.
+- Video **Tải lên** (từ camera gốc) cũng giữ được tới độ phân giải đã chọn, với bitrate HQ tương ứng.
 
 **Để video rõ nét:**
 - Quay ở chỗ **đủ sáng**: chỗ tối, camera phải phơi sáng lâu nên hình bị nhoè. Có thể bật **Đèn** (nút tròn góc trên trái).
