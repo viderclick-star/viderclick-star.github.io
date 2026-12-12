@@ -1,5 +1,5 @@
 {
-  "version": "3.2",
+  "version": "3.3",
   "date": "2026-12-12",
-  "notes": "Đếm ngược 7 giây trước khi tự quay, viền đỏ và chữ ĐANG QUAY dễ thấy, mặc định quay 4K (tối đa ~1 GB mỗi video)."
+  "notes": "Đã cài sẵn Google Client ID của shop: chỉ cần bấm nút Drive và đăng nhập viderclick@gmail.com là tải video lên Drive."
 }

@@ -327,8 +327,8 @@ const KEY = 'cdh_settings_v1';
 const DEF = {shop:'HARMANKARDON', gps:true, addr:true, addrFixed:'', reqSync:true,
   autoRec:true, autoStop:true, requireCode:true, beep:true, regex:'^SPXVN\\d{10,13}[A-Z]?$',
   serialOn:true, serialRe:'^(?=.*\\d)[A-Z0-9-]{6,32}$',
-  res:'2160', bitrate:'8', maxMin:'10', clientId:'', folder:'Video Đóng Hàng', dayFolder:true, autoUp:true, keepLocal:false,
-  sheetOn:true, shareLink:true, recStart:'both', hqBitrate:'12', sharpen:true, countdown:'7', ver:8};
+  res:'2160', bitrate:'8', maxMin:'10', clientId:'960860108596-pi1if7pt72pcjr7gc4l0otvkauvltcrr.apps.googleusercontent.com', folder:'Video Đóng Hàng', dayFolder:true, autoUp:true, keepLocal:false,
+  sheetOn:true, shareLink:true, recStart:'both', hqBitrate:'12', sharpen:true, countdown:'7', ver:9};
 let cfg = {...DEF};
 try { Object.assign(cfg, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch {}
 if ((+cfg.ver || 0) < 3) { cfg.regex = DEF.regex; cfg.res = DEF.res; cfg.bitrate = DEF.bitrate; }
@@ -337,7 +337,8 @@ if ((+cfg.ver || 0) < 5) { if (['2.5', '4', '6'].includes(String(cfg.bitrate))) 
 if ((+cfg.ver || 0) < 6) { cfg.shareLink = true; cfg.recStart = 'both'; }
 if ((+cfg.ver || 0) < 7) { cfg.sharpen = true; if (!['1080', '1440', '2160'].includes(String(cfg.res))) cfg.res = '1080'; }
 if ((+cfg.ver || 0) < 8) { cfg.res = '2160'; cfg.countdown = '7'; }
-cfg.ver = 8;
+if (!String(cfg.clientId || '').trim()) cfg.clientId = DEF.clientId;
+cfg.ver = 9;
 const saveCfg = () => { try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch {} };
 
 /* ---------------- Thời gian ---------------- */
@@ -1769,7 +1770,7 @@ $('btnUpAll').onclick = uploadAllNow;
 document.querySelectorAll('.ovl').forEach(o => o.addEventListener('click', e => { if (e.target === o) o.classList.remove('on'); }));
 
 /* ---------------- Cập nhật phiên bản ---------------- */
-const APP_VERSION = '3.2';
+const APP_VERSION = '3.3';
 const verNum = v => String(v).split('.').map(n => parseInt(n, 10) || 0);
 function newer(a, b) { const x = verNum(a), y = verNum(b); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let latest = null, updDismissed = '';

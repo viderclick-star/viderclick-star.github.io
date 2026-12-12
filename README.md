@@ -74,6 +74,8 @@ Khi bạn sửa `index.html` và đưa lên Netlify, app trên điện thoại t
 
 ## Bước 2 – Kết nối Google Drive (làm 1 lần)
 
+> App của shop đã được cài sẵn Client ID (từ bản 3.3). Chỉ cần bấm nút **Drive** ở góc trên và đăng nhập bằng Gmail có trong danh sách người thử (Test users). Các bước dưới đây chỉ cần khi muốn dùng dự án Google Cloud khác.
+
 1. Vào **console.cloud.google.com** và tạo dự án mới, ví dụ "Camera Dong Hang".
 2. Vào **APIs & Services → Library**, bật **Google Drive API** và **Google Sheets API** (bấm Enable cho cả hai).
 3. Vào **OAuth consent screen** (Google Auth Platform):
@@ -82,7 +84,7 @@ Khi bạn sửa `index.html` và đưa lên Netlify, app trên điện thoại t
    - Ở **Audience / Test users**, thêm các Gmail sẽ dùng app.
 4. Vào **Credentials → Create credentials → OAuth client ID**:
    - Application type: **Web application**
-   - **Authorized JavaScript origins**: dán địa chỉ app ở Bước 1, ví dụ `https://ten-app.netlify.app` (không có dấu `/` ở cuối).
+   - **Authorized JavaScript origins**: `https://viderclick-star.github.io` (không có dấu `/` ở cuối).
 5. Copy **Client ID** (đuôi `.apps.googleusercontent.com`).
 6. Mở app, bấm ⚙ **Cài đặt**, dán vào ô **Google OAuth Client ID** rồi bấm **Lưu**.
 7. Bấm nút **Đăng nhập Drive** ở góc trên và cho phép quyền truy cập.
