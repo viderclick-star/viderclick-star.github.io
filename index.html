@@ -186,7 +186,7 @@ code{background:#24262b;padding:1px 5px;border-radius:5px;overflow-wrap:anywhere
     <button class="fbtn" id="btnFlip" type="button" aria-label="Đổi camera" style="top:64px;visibility:visible"><svg class="ic"><use href="#i-flip"/></svg></button>
     <button class="fbtn" id="btnTorch" type="button" aria-label="Đèn"><svg class="ic"><use href="#i-torch"/></svg></button>
     <div id="updBar"><span><b id="updTxt">Có phiên bản mới</b><small id="updNotes"></small></span><button class="btn sm" id="btnUpdate" type="button">Cập nhật</button><button class="icon" id="btnUpdLater" type="button" aria-label="Để sau" style="width:34px;height:34px"><svg class="ic"><use href="#i-x"/></svg></button></div>
-    <div id="loginBar"><span>Phiên Google Drive đã hết hạn – video đang chờ tải lên.</span><button class="btn sm" id="btnRelogin" type="button">Đăng nhập lại</button></div>
+    <div id="loginBar"><span>Có video chờ tải lên Drive – bấm để đăng nhập (1 chạm).</span><button class="btn sm" id="btnRelogin" type="button">Đăng nhập lại</button></div>
     <div id="cover">
       <div>
         <h1>Camera Đóng Hàng</h1>
@@ -1512,18 +1512,21 @@ function downloadItem(it) {
 
 /* ---------------- Google Drive ---------------- */
 let tokenClient = null, token = '', tokenExp = 0, waiters = [];
-try { const t = JSON.parse(sessionStorage.getItem('cdh_tok') || 'null'); if (t && t.exp > Date.now()) { token = t.v; tokenExp = t.exp; } } catch {}
+try { const t = JSON.parse(localStorage.getItem('cdh_tok') || sessionStorage.getItem('cdh_tok') || 'null'); if (t && t.exp > Date.now()) { token = t.v; tokenExp = t.exp; } } catch {}
 const tokenOk = () => token && Date.now() < tokenExp;
 function initGis() {
   if (tokenClient) return true;
   if (!cfg.clientId || !(window.google && google.accounts && google.accounts.oauth2)) return false;
   tokenClient = google.accounts.oauth2.initTokenClient({
-    client_id: cfg.clientId.trim(), scope: 'https://www.googleapis.com/auth/drive.file',
+    client_id: cfg.clientId.trim(), scope: 'https://www.googleapis.com/auth/drive.file', ...(cfg.gEmail ? {hint: cfg.gEmail} : {}),
     callback: r => {
       const w = waiters; waiters = [];
       if (r.error) { w.forEach(x => x.no(new Error(r.error_description || r.error))); return; }
       token = r.access_token; tokenExp = Date.now() + (r.expires_in - 120) * 1000;
-      try { sessionStorage.setItem('cdh_tok', JSON.stringify({v: token, exp: tokenExp})); } catch {}
+      try { localStorage.setItem('cdh_tok', JSON.stringify({v: token, exp: tokenExp})); } catch {}
+      if (!cfg.gGranted) { cfg.gGranted = true; saveCfg(); }
+      if (!cfg.gEmail) fetch('https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)', {headers: {Authorization: 'Bearer ' + token}})
+        .then(r => r.ok ? r.json() : null).then(j => { const e = j && j.user && j.user.emailAddress; if (e) { cfg.gEmail = e; saveCfg(); } }).catch(() => {});
       w.forEach(x => x.ok(token)); driveChip();
     },
     error_callback: e => { const w = waiters; waiters = []; w.forEach(x => x.no(new Error(e && e.message || 'Đăng nhập bị huỷ'))); }
@@ -1533,7 +1536,7 @@ function initGis() {
 function login() {
   if (!cfg.clientId) { toast('Hãy dán Google Client ID trong Cài đặt trước', 3500); openSettings(); return Promise.reject(new Error('no client')); }
   if (!initGis()) { toast('Chưa tải được thư viện Google, kiểm tra mạng', 3500); return Promise.reject(new Error('gis')); }
-  return new Promise((ok, no) => { waiters.push({ok, no}); if (waiters.length === 1) tokenClient.requestAccessToken({prompt: token ? '' : 'consent'}); });
+  return new Promise((ok, no) => { waiters.push({ok, no}); if (waiters.length === 1) tokenClient.requestAccessToken({prompt: (token || cfg.gGranted) ? '' : 'consent', ...(cfg.gEmail ? {login_hint: cfg.gEmail} : {})}); });
 }
 function driveChip() {
   const c = $('chipDrive');
@@ -1545,7 +1548,7 @@ function driveChip() {
   else if (tokenOk()) { c.className = 'chip ok'; t.textContent = 'Drive ✓'; }
   else { c.className = 'chip warn'; t.textContent = 'Drive'; }
   const pending = items.some(i => i.blob && i.status !== 'done');
-  $('loginBar').style.display = (!tokenOk() && cfg.clientId && pending && items.some(i => i.status === 'login')) ? 'flex' : 'none';
+  $('loginBar').style.display = (!tokenOk() && cfg.clientId && pending && cfg.autoUp) ? 'flex' : 'none';
 }
 // Nút Drive trên thanh trên cùng = nút "Tải lên Drive": đăng nhập nếu cần rồi tải lên tất cả video/ảnh đang chờ
 async function uploadAllNow() {
@@ -1770,7 +1773,7 @@ $('btnUpAll').onclick = uploadAllNow;
 document.querySelectorAll('.ovl').forEach(o => o.addEventListener('click', e => { if (e.target === o) o.classList.remove('on'); }));
 
 /* ---------------- Cập nhật phiên bản ---------------- */
-const APP_VERSION = '3.3';
+const APP_VERSION = '3.4';
 const verNum = v => String(v).split('.').map(n => parseInt(n, 10) || 0);
 function newer(a, b) { const x = verNum(a), y = verNum(b); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let latest = null, updDismissed = '';

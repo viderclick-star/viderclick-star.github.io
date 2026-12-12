@@ -1,5 +1,5 @@
 {
-  "version": "3.3",
+  "version": "3.4",
   "date": "2026-12-12",
-  "notes": "Đã cài sẵn Google Client ID của shop: chỉ cần bấm nút Drive và đăng nhập viderclick@gmail.com là tải video lên Drive."
+  "notes": "Giữ đăng nhập Drive khi tắt mở lại app; hết phiên chỉ cần bấm 1 lần Đăng nhập lại, không phải chọn lại tài khoản."
 }

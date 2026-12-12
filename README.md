@@ -91,7 +91,7 @@ Khi bạn sửa `index.html` và đưa lên Netlify, app trên điện thoại t
 
 App chỉ xin quyền `drive.file`, tức là chỉ thấy và ghi được những file do chính app tạo ra, không đọc được file khác trong Drive của bạn.
 
-Phiên đăng nhập Google kéo dài khoảng 1 giờ. Khi hết hạn, video vẫn được giữ trên máy và app hiện nút **Đăng nhập lại**. Bấm một lần là app tải tiếp.
+Chỉ lần đầu phải chọn tài khoản và cho phép quyền. Phiên đăng nhập Google kéo dài khoảng 1 giờ, tắt app mở lại trong 1 giờ đó vẫn còn đăng nhập. Hết giờ, video quay xong vẫn được giữ trên máy, app hiện thanh **Đăng nhập lại**: bấm 1 lần (không phải chọn lại tài khoản), app tự tải tiếp mọi video đang chờ. Google không cho trang web tự đăng nhập lại mà không có thao tác bấm của bạn.
 
 ## Cách dùng hằng ngày
 
