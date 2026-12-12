@@ -89,7 +89,26 @@ button.chip{cursor:pointer}
 .cbtn.on b{background:var(--yel);color:#111}
 .cbtn:disabled{opacity:.35}
 .cbtn em{position:absolute;top:-4px;right:-4px;background:var(--acc);color:#fff;font-style:normal;font-size:11px;font-weight:700;border-radius:99px;padding:1px 6px}
-#btnRec{width:78px;height:78px;border-radius:50%;border:4px solid #fff;display:grid;place-items:center}
+#btnRec{width:78px;height:78px;border-radius:50%;border:4px solid #fff;display:grid;place-items:center;position:relative}
+.recwrap{display:flex;flex-direction:column;align-items:center;gap:4px}
+#recLabel{font-size:11px;font-weight:700;color:var(--mute);white-space:nowrap;max-width:96px;overflow:hidden;text-overflow:ellipsis}
+.rec #recLabel{color:#ff6b6b}
+.rec #btnRec{border-color:#ff3b3b;animation:recpulse 1.2s ease-in-out infinite}
+@keyframes recpulse{0%,100%{box-shadow:0 0 0 0 rgba(255,59,59,.7)}50%{box-shadow:0 0 0 14px rgba(255,59,59,0)}}
+.rec .stage::after{content:"";position:absolute;inset:0;border:6px solid #ff2d2d;pointer-events:none;z-index:6;animation:recborder 1s steps(2,end) infinite}
+@keyframes recborder{50%{border-color:rgba(255,45,45,.25)}}
+#recBanner{display:none;position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:7;background:#e11d1d;color:#fff;font-weight:800;font-size:17px;padding:7px 16px;border-radius:99px;box-shadow:0 4px 18px rgba(0,0,0,.4);white-space:nowrap;align-items:center;gap:8px;pointer-events:none}
+#recBanner i{width:12px;height:12px;border-radius:50%;background:#fff;animation:recborder 1s steps(2,end) infinite}
+.rec #recBanner{display:flex}
+.rec #toast{top:60px}
+.rec #scanBox,#countdown.on~#scanBox{display:none!important}
+#countdown{display:none;position:absolute;inset:0;z-index:8;background:rgba(0,0,0,.55);flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:20px}
+#countdown.on{display:flex}
+#cdNum{font-size:120px;font-weight:900;line-height:1;color:#fff;text-shadow:0 4px 30px rgba(0,0,0,.6)}
+#cdNum.tick{animation:cdtick .9s ease-out}
+@keyframes cdtick{from{transform:scale(1.35);opacity:.4}to{transform:scale(1);opacity:1}}
+#cdTitle{font-size:18px;font-weight:800;color:#ffe08a}#cdInfo{font-size:13px;color:#d6d6d6;max-width:90%}
+#countdown .cdbtns{display:flex;gap:10px;margin-top:8px}
 #btnRec i{width:58px;height:58px;border-radius:50%;background:var(--err);transition:all .2s}
 #btnRec.on i{width:30px;height:30px;border-radius:8px}
 #btnRec:disabled{opacity:.4}
@@ -158,6 +177,8 @@ code{background:#24262b;padding:1px 5px;border-radius:5px;overflow-wrap:anywhere
     <canvas id="view"></canvas>
     <div id="scanBox"></div>
     <div id="toast"></div>
+    <div id="recBanner"><i></i><span id="recBannerTxt">ĐANG QUAY 00:00</span></div>
+    <div id="countdown"><div id="cdTitle">Chuẩn bị quay video</div><div id="cdNum">7</div><div id="cdInfo"></div><div class="cdbtns"><button class="btn" id="cdNow" type="button"><svg class="ic"><use href="#i-cam"/></svg>Quay ngay</button><button class="btn ghost" id="cdCancel" type="button">Huỷ</button></div></div>
     <div id="focusRing"></div>
     <div id="flashFx"></div>
     <div id="serialBox"><span id="serialHint">Đưa dòng chữ S/N vào khung xanh</span><div id="serialBtns"><button class="btn sm" id="btnSerialPhoto" type="button" style="background:#0e7490"><svg class="ic"><use href="#i-cam"/></svg>Chụp bằng máy ảnh</button><button class="btn sm" id="btnSerialStop" type="button" style="background:#334155">Huỷ</button></div><em id="serialRaw"></em></div>
@@ -192,7 +213,7 @@ code{background:#24262b;padding:1px 5px;border-radius:5px;overflow-wrap:anywhere
       <button class="cbtn" id="btnList" type="button"><b><svg class="ic"><use href="#i-film"/></svg><em id="badge" hidden>0</em></b>Đã lưu</button>
       <button class="cbtn on" id="btnScan" type="button"><b><svg class="ic"><use href="#i-scan"/></svg></b>Quét mã</button>
     </div>
-    <button id="btnRec" type="button" aria-label="Quay / Dừng" disabled><i></i></button>
+    <div class="recwrap"><button id="btnRec" type="button" aria-label="Quay / Dừng" disabled><i></i></button><span id="recLabel">Bấm để quay</span></div>
     <div class="side r">
       <button class="cbtn" id="btnShot" type="button" disabled><b><svg class="ic"><use href="#i-cam"/></svg></b>Chụp ảnh</button>
       <button class="cbtn" id="btnImport" type="button"><b><svg class="ic"><use href="#i-cloud"/></svg></b>Tải video</button>
@@ -226,6 +247,7 @@ code{background:#24262b;padding:1px 5px;border-radius:5px;overflow-wrap:anywhere
 
       <div class="grp"><h3>Quét mã vận đơn</h3>
         <div class="row"><label for="sAutoRec">Tự động quay<small>Tự bắt đầu quay khi đủ điều kiện bên dưới</small></label><input type="checkbox" class="sw" id="sAutoRec"></div>
+        <div class="row"><label>Đếm ngược trước khi tự quay</label><select id="sCountdown"><option value="0">Không đếm</option><option value="3">3 giây</option><option value="5">5 giây</option><option value="7">7 giây</option><option value="10">10 giây</option></select></div>
         <div class="row"><label>Bắt đầu quay khi</label><select id="sRecStart"><option value="both">Có đủ mã vận đơn + seri (chất lượng cao)</option><option value="code">Quét được mã vận đơn</option></select></div>
         <div class="row"><label for="sAutoStop">Quét mã mới thì tự lưu video cũ<small>Dừng, lưu và quay tiếp đơn mới</small></label><input type="checkbox" class="sw" id="sAutoStop"></div>
         <div class="row"><label for="sReq">Bắt buộc có mã mới cho quay<small>Tên video luôn là mã vận đơn Shopee</small></label><input type="checkbox" class="sw" id="sReq"></div>
@@ -305,8 +327,8 @@ const KEY = 'cdh_settings_v1';
 const DEF = {shop:'HARMANKARDON', gps:true, addr:true, addrFixed:'', reqSync:true,
   autoRec:true, autoStop:true, requireCode:true, beep:true, regex:'^SPXVN\\d{10,13}[A-Z]?$',
   serialOn:true, serialRe:'^(?=.*\\d)[A-Z0-9-]{6,32}$',
-  res:'1080', bitrate:'8', maxMin:'10', clientId:'', folder:'Video Đóng Hàng', dayFolder:true, autoUp:true, keepLocal:false,
-  sheetOn:true, shareLink:true, recStart:'both', hqBitrate:'12', sharpen:true, ver:7};
+  res:'2160', bitrate:'8', maxMin:'10', clientId:'', folder:'Video Đóng Hàng', dayFolder:true, autoUp:true, keepLocal:false,
+  sheetOn:true, shareLink:true, recStart:'both', hqBitrate:'12', sharpen:true, countdown:'7', ver:8};
 let cfg = {...DEF};
 try { Object.assign(cfg, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch {}
 if ((+cfg.ver || 0) < 3) { cfg.regex = DEF.regex; cfg.res = DEF.res; cfg.bitrate = DEF.bitrate; }
@@ -314,7 +336,8 @@ delete cfg.timeMode; delete cfg.timeOffset;
 if ((+cfg.ver || 0) < 5) { if (['2.5', '4', '6'].includes(String(cfg.bitrate))) cfg.bitrate = '8'; cfg.res = '1080'; }
 if ((+cfg.ver || 0) < 6) { cfg.shareLink = true; cfg.recStart = 'both'; }
 if ((+cfg.ver || 0) < 7) { cfg.sharpen = true; if (!['1080', '1440', '2160'].includes(String(cfg.res))) cfg.res = '1080'; }
-cfg.ver = 7;
+if ((+cfg.ver || 0) < 8) { cfg.res = '2160'; cfg.countdown = '7'; }
+cfg.ver = 8;
 const saveCfg = () => { try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch {} };
 
 /* ---------------- Thời gian ---------------- */
@@ -375,6 +398,15 @@ const toLocalInput = d => `${dayName(d)}T${fTime(d)}`;
 let toastT;
 function toast(msg, ms = 2200) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms); }
 let actx = null;
+// Âm báo bắt đầu (2 nốt đi lên) / dừng quay (2 nốt đi xuống) + rung
+function tones(seq, vib) {
+  try { navigator.vibrate && navigator.vibrate(vib); } catch {}
+  if (!cfg.beep) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    seq.forEach(([f, t0, d]) => { const o = actx.createOscillator(), g = actx.createGain(); o.type = 'sine'; o.frequency.value = f; g.gain.value = 0.18; o.connect(g); g.connect(actx.destination); o.start(actx.currentTime + t0); o.stop(actx.currentTime + t0 + d); });
+  } catch {}
+}
 function beep(freq = 1900) {
   if (!cfg.beep) return;
   try { navigator.vibrate && navigator.vibrate(80); } catch {}
@@ -475,7 +507,7 @@ function resKey(w, h) { const s = Math.min(w, h); return s >= 2000 ? 2160 : s >=
 function normalMbps(w, h) { return Math.round((+cfg.bitrate || 8) * RES_K[resKey(w, h)]); }
 function hqMbps(w, h) { return Math.max(HQ_MBPS[resKey(w, h)], normalMbps(w, h)); }
 // Giới hạn thời lượng theo dung lượng (giữ mỗi video ≤ ~600 MB để không tràn bộ nhớ điện thoại)
-function maxSecFor(mbps) { const capSec = Math.floor(600 * 8 / mbps); return Math.max(60, +cfg.maxMin > 0 ? Math.min(+cfg.maxMin * 60, capSec) : capSec); }
+function maxSecFor(mbps) { const capSec = Math.floor(1000 * 8 / mbps); return Math.max(60, +cfg.maxMin > 0 ? Math.min(+cfg.maxMin * 60, capSec) : capSec); }
 
 /* Làm nét hình bằng GPU (WebGL): unsharp mask nhẹ + tăng tương phản một chút, chạy trên card đồ hoạ nên không tốn CPU */
 const glc = document.createElement('canvas');
@@ -823,9 +855,29 @@ function renderSerials() {
 }
 // Đủ điều kiện thì tự quay: mặc định cần cả mã vận đơn và mã seri → quay chất lượng cao (HQ)
 function readyToRec() { return !!curCode && (cfg.recStart === 'code' || serials.length > 0); }
+let cd = null;
+function cancelCountdown(msg) { if (!cd) return; clearInterval(cd.iv); cd = null; $('countdown').classList.remove('on'); $('recLabel').textContent = 'Bấm để quay'; if (msg) toast(msg); }
+function startCountdown(sec) {
+  cancelCountdown();
+  const key = curCode + '|' + serials.join();
+  cd = {left: sec, key};
+  $('cdInfo').textContent = `Mã VĐ ${curCode}${serials.length ? ' · Seri ' + serials.join(', ') : ''}`;
+  $('countdown').classList.add('on');
+  const show = () => { const n = $('cdNum'); n.textContent = cd.left; n.classList.remove('tick'); void n.offsetWidth; n.classList.add('tick'); $('recLabel').textContent = `Quay sau ${cd.left}s`; tones([[880, 0, 0.08]], 40); };
+  show();
+  cd.iv = setInterval(() => {
+    if (!cd) return;
+    if (recording || !stream || !curCode || (curCode + '|' + serials.join()) !== cd.key) { cancelCountdown(recording ? '' : 'Đã huỷ đếm ngược – mã thay đổi'); return; }
+    cd.left--;
+    if (cd.left <= 0) { cancelCountdown(); startRec(); return; }
+    show();
+  }, 1000);
+}
+$('cdNow').onclick = () => { cancelCountdown(); startRec(); };
+$('cdCancel').onclick = () => cancelCountdown('Đã huỷ – bấm nút đỏ khi muốn quay');
 function maybeAutoStart() {
-  if (recording || !stream || !cfg.autoRec) return;
-  if (readyToRec()) startRec();
+  if (recording || !stream || !cfg.autoRec || cd) return;
+  if (readyToRec()) { const s = +cfg.countdown || 0; if (s > 0) startCountdown(s); else startRec(); }
   else if (curCode && cfg.recStart !== 'code') hint('needSerial', 'Đã có mã vận đơn – quét hoặc nhập mã seri để bắt đầu quay chất lượng cao');
 }
 async function onNewCode(c) {
@@ -869,7 +921,12 @@ addEventListener('keydown', e => {
 });
 
 /* ---------------- Quay video ---------------- */
-let rec = null, chunks = [], recording = false, recT0 = 0, recMeta = null, recOut = null, maxTimer = null, hqMode = false;
+let rec = null, chunks = [], recording = false, recT0 = 0, recMeta = null, recOut = null, maxTimer = null, hqMode = false, recTimer = null;
+function recTimerTick() {
+  const t = fDur(performance.now() - recT0), res = resKey(cv.width, cv.height), q = res === 2160 ? '4K' : res === 1440 ? '2K' : '1080p';
+  $('recBannerTxt').textContent = `ĐANG QUAY ${hqMode ? 'HQ ' : ''}${q} · ${t}`;
+  $('recLabel').textContent = 'Bấm để dừng';
+}
 function pickMime() {
   // Ưu tiên MP4 H.264 (xem được trên mọi máy, Shopee nhận), High profile cho hình nét hơn
   const list = ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs=avc1.4D0028,mp4a.40.2', 'video/mp4;codecs=avc1.42E028,mp4a.40.2', 'video/mp4;codecs=avc1.42E01F,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
@@ -897,6 +954,9 @@ function startRec() {
   rec.start(1000);
   recording = true; recT0 = performance.now();
   $('btnRec').classList.add('on'); $('btnFlip').disabled = true; document.body.classList.add('rec');
+  tones([[660, 0, 0.12], [990, 0.14, 0.18]], 250);
+  recTimerTick(); clearInterval(recTimer); recTimer = setInterval(recTimerTick, 500);
+  try { document.title = '● Đang quay – Camera Đóng Hàng'; } catch {}
   clearTimeout(maxTimer);
   maxTimer = setTimeout(() => { if (recording) { toast('Đã đủ thời lượng tối đa – tự lưu'); stopRec(); } }, maxSecFor(mbps) * 1000);
   keepAwake();
@@ -915,10 +975,13 @@ function stopRec() {
     };
     recording = false; hqMode = false;
     $('btnRec').classList.remove('on'); $('btnFlip').disabled = false; document.body.classList.remove('rec');
+    clearInterval(recTimer); $('recLabel').textContent = 'Bấm để quay';
+    tones([[990, 0, 0.12], [520, 0.15, 0.22]], [90, 70, 90]);
+    try { document.title = 'Camera Đóng Hàng'; } catch {}
     try { rec.stop(); } catch { res(); }
   });
 }
-$('btnRec').onclick = () => recording ? stopRec() : startRec();
+$('btnRec').onclick = () => { if (cd) { cancelCountdown(); startRec(); return; } recording ? stopRec() : startRec(); };
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden' && recording) stopRec();
   if (document.visibilityState === 'visible') keepAwake();
@@ -1706,7 +1769,7 @@ $('btnUpAll').onclick = uploadAllNow;
 document.querySelectorAll('.ovl').forEach(o => o.addEventListener('click', e => { if (e.target === o) o.classList.remove('on'); }));
 
 /* ---------------- Cập nhật phiên bản ---------------- */
-const APP_VERSION = '3.1';
+const APP_VERSION = '3.2';
 const verNum = v => String(v).split('.').map(n => parseInt(n, 10) || 0);
 function newer(a, b) { const x = verNum(a), y = verNum(b); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let latest = null, updDismissed = '';
@@ -1747,7 +1810,7 @@ setInterval(() => checkUpdate(false), 30 * 60e3);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkUpdate(false); });
 
 /* ---------------- Màn hình cài đặt ---------------- */
-const F = {sShop: 'shop', sGps: 'gps', sAddr: 'addr', sAddrFixed: 'addrFixed', sAutoRec: 'autoRec', sAutoStop: 'autoStop', sReq: 'requireCode', sBeep: 'beep', sRegex: 'regex', sRes: 'res', sBitrate: 'bitrate', sMax: 'maxMin', sClient: 'clientId', sFolder: 'folder', sDay: 'dayFolder', sAutoUp: 'autoUp', sLocal: 'keepLocal', sSerialOn: 'serialOn', sSerialRe: 'serialRe', sSheet: 'sheetOn', sShare: 'shareLink', sReqSync: 'reqSync', sScanDebug: 'scanDebug', sRecStart: 'recStart', sSharp: 'sharpen'};
+const F = {sShop: 'shop', sGps: 'gps', sAddr: 'addr', sAddrFixed: 'addrFixed', sAutoRec: 'autoRec', sAutoStop: 'autoStop', sReq: 'requireCode', sBeep: 'beep', sRegex: 'regex', sRes: 'res', sBitrate: 'bitrate', sMax: 'maxMin', sClient: 'clientId', sFolder: 'folder', sDay: 'dayFolder', sAutoUp: 'autoUp', sLocal: 'keepLocal', sSerialOn: 'serialOn', sSerialRe: 'serialRe', sSheet: 'sheetOn', sShare: 'shareLink', sReqSync: 'reqSync', sScanDebug: 'scanDebug', sRecStart: 'recStart', sSharp: 'sharpen', sCountdown: 'countdown'};
 let clockTimer = null;
 function openSettings() {
   for (const [id, k] of Object.entries(F)) { const el = $(id); if (el.type === 'checkbox') el.checked = !!cfg[k]; else el.value = cfg[k]; }

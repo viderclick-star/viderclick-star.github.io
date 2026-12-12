@@ -1,5 +1,5 @@
 {
-  "version": "3.1",
+  "version": "3.2",
   "date": "2026-12-12",
-  "notes": "Quay nét hơn: thêm 2K và 4K, làm nét hình bằng GPU, chạm để lấy nét, bitrate tăng theo độ phân giải (HQ tới 35 Mbps)."
+  "notes": "Đếm ngược 7 giây trước khi tự quay, viền đỏ và chữ ĐANG QUAY dễ thấy, mặc định quay 4K (tối đa ~1 GB mỗi video)."
 }

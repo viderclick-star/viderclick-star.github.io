@@ -10,6 +10,8 @@ App chạy trên trình duyệt điện thoại (Chrome trên Android, Safari tr
 - Tên shop mặc định: **HARMANKARDON** (đổi được trong Cài đặt).
 - Mã vận đơn hiện to trên video. **Tên file video chính là mã vận đơn Shopee**, ví dụ `SPXVN064812345678.mp4`. Nếu quay lại cùng một đơn, file sau tự thêm đuôi `_2`, `_3`, nên không ghi đè file cũ. Mặc định app chỉ cho quay khi đã có mã (tắt được trong Cài đặt).
 - Tên shop/chủ shop in trên video.
+- **Đếm ngược 7 giây trước khi tự quay:** khi đã có mã vận đơn và seri, màn hình hiện số đếm to 7 → 1 kèm tiếng bíp mỗi giây để bạn chuẩn bị. Bấm **Quay ngay** (hoặc nút đỏ) để quay luôn, bấm **Huỷ** nếu chưa muốn quay. Đổi hoặc xoá mã trong lúc đếm thì app tự huỷ. Chỉnh số giây (0/3/5/7/10) trong **Cài đặt → Đếm ngược trước khi tự quay**.
+- **Biết ngay khi đang quay:** viền đỏ nhấp nháy quanh khung hình, thanh đỏ lớn "● ĐANG QUAY HQ 4K · 00:12" ở trên, nút quay đổi thành ô vuông đỏ có vòng sáng và chữ "Bấm để dừng". Khi bắt đầu quay máy rung và kêu 2 tiếng đi lên, khi dừng kêu 2 tiếng đi xuống. Thanh đỏ và viền chỉ hiện trên màn hình, không in vào video.
 - **Số seri sản phẩm:** dưới ô mã vận đơn có ô **Nhập số seri** và nút **Quét seri** (biểu tượng mã vạch màu xanh).
   - **Quét seri:** bấm nút, khung ngắm xanh hiện ra và camera hơi phóng to. Đưa **dòng chữ "S/N: …"** trên tem vào khung, giữ yên 1–2 giây. App **đọc dãy chữ số** (không cần mã vạch), tự sửa các ký tự hay nhận nhầm (O↔0, S↔5, B↔8…). Seri được nhận khi đọc ra giống nhau 2 lần. Dưới khung có dòng "Đang đọc: …" cho biết app đang thấy chữ gì.
   - **Chụp bằng máy ảnh** (nút trong khung xanh, chỉ dùng khi không quay): mở ứng dụng máy ảnh của điện thoại. Chụp rõ dòng S/N (tem dán ngang hay dọc đều được), app đọc dãy số trên ảnh và thêm seri. Đây là cách chắc chắn nhất.
@@ -31,7 +33,7 @@ App chạy trên trình duyệt điện thoại (Chrome trên Android, Safari tr
   - **Quay bằng camera điện thoại:** app mở camera gốc của Samsung. Quay đơn hàng như bình thường, nhớ quay rõ **phiếu gửi hàng** và **tem S/N**, rồi bấm ✓. App kiểm tra thời điểm quay nằm giữa lúc mở camera và lúc nhận video (đối chiếu giờ máy chủ), nên video ghi **✓ giờ chuẩn**.
   - **Chọn video có sẵn:** chọn video trong thư viện. Giờ lấy theo dữ liệu bên trong file, video ghi **"giờ theo file"** (chưa xác minh).
   - App tự **quét mã vận đơn** (QR/mã vạch) và **mã seri** (mã vạch, hoặc đọc chữ "S/N: …") trong video, lấy **toạ độ** nằm trong file (bật "Thẻ vị trí" trong camera Samsung để có toạ độ) và tra địa chỉ. Bạn kiểm tra hoặc sửa mã rồi bấm **Tạo video có thông tin & lưu**.
-  - App phát lại video một lần để in khung thông tin (giờ chạy theo thời điểm quay, mã vận đơn, shop, seri, vị trí, mã xác thực), ghi ở 12 Mbps, độ phân giải tối đa 1080p, giữ âm thanh. Thời gian xử lý bằng độ dài video, nên giữ màn hình mở.
+  - App phát lại video một lần để in khung thông tin (giờ chạy theo thời điểm quay, mã vận đơn, shop, seri, vị trí, mã xác thực), giữ độ phân giải tới mức đã chọn (mặc định 4K) với bitrate HQ tương ứng, giữ âm thanh. Thời gian xử lý bằng độ dài video, nên giữ màn hình mở.
   - Video được lưu, ghi sổ và tải lên Drive giống video quay trong app (nhãn **VIDEO NHẬP**). Có tuỳ chọn **Lưu thêm bản gốc** (không chèn chữ).
   - Giờ quay **không chỉnh tay được**. Sổ nhật ký ghi rõ nguồn giờ của từng video.
 - **Chụp ảnh** (nút máy ảnh cạnh nút quay): ảnh có cùng khung thông tin như video (mã vận đơn, giờ, ngày, thứ, shop, seri, toạ độ, địa chỉ). Chụp được cả khi đang quay, video không bị gián đoạn. Khi không quay, máy hỗ trợ (Chrome Android) chụp bằng cảm biến ở độ phân giải cao nhất, tối đa khoảng 12 MP. Ảnh đặt tên theo mã vận đơn: `SPXVN06391292337C_anh_1.jpg`, `_anh_2.jpg`…, được tải lên cùng thư mục ngày với video và ghi một dòng "Ảnh chụp" trong sổ.
@@ -92,7 +94,7 @@ Phiên đăng nhập Google kéo dài khoảng 1 giờ. Khi hết hạn, video v
 ## Cách dùng hằng ngày
 
 1. Mở app và bấm **Bật camera**, cho phép Camera, Micro và Vị trí.
-2. Đưa mã vạch trên phiếu gửi hàng vào khung vàng. App kêu bíp và tự bắt đầu quay.
+2. Đưa mã trên phiếu gửi hàng vào khung vàng, rồi quét hoặc nhập seri loa. App đếm ngược 7 giây rồi tự bắt đầu quay (viền đỏ và chữ ĐANG QUAY hiện lên).
 3. Đóng gói hàng trước camera.
 4. Quét mã đơn tiếp theo: video cũ tự lưu và tải lên Drive, video mới bắt đầu. Bạn cũng có thể bấm nút đỏ để dừng.
 5. Muốn video nét nhất: bấm **Tải video → Quay bằng camera điện thoại**.
@@ -104,15 +106,16 @@ Video được ghi bằng MP4 H.264 (mở được trên mọi máy), 30 khung h
 
 | Độ phân giải | Bitrate thường (mức "Nét cao") | Bitrate HQ (đủ mã vận đơn + seri) | Dung lượng HQ |
 |---|---|---|---|
-| **1080p** (mặc định) | 8 Mbps | 12 Mbps | ~90 MB/phút |
+| **1080p** | 8 Mbps | 12 Mbps | ~90 MB/phút |
 | **2K 1440p** | 13 Mbps | 20 Mbps | ~150 MB/phút |
-| **4K 2160p** | 24 Mbps | 35 Mbps | ~260 MB/phút |
+| **4K 2160p** (mặc định) | 24 Mbps | 35 Mbps | ~260 MB/phút |
 
 - Mức **Chất lượng** (Tiết kiệm / Nét cao / Rất nét / Siêu nét = 4 / 8 / 12 / 16 Mbps cho 1080p) tự nhân lên theo độ phân giải.
 - **Làm nét hình (GPU):** bật sẵn. Bộ lọc chạy trên card đồ hoạ, làm sắc chữ trên phiếu và tem seri mà không làm chậm máy.
 - **Chạm để lấy nét:** chạm vào phiếu hoặc tem trên màn hình camera, vòng tròn vàng hiện ra và camera lấy nét, đo sáng tại đó. 4 giây sau camera trở lại tự lấy nét liên tục.
-- Mỗi video được giới hạn khoảng 600 MB để điện thoại không tràn bộ nhớ (4K HQ tối đa khoảng 2 phút, 1080p HQ khoảng 6 phút). Hết giới hạn app tự lưu.
-- 2K/4K tuỳ camera và trình duyệt có hỗ trợ không. Nếu không, app báo và dùng mức cao nhất có thể. Nếu thấy hình giật ở 4K, chuyển về 2K.
+- **Mặc định quay 4K** để nhân viên Shopee mở link Drive xem trực tiếp, không cần nén lại.
+- Mỗi video được giới hạn khoảng 1 GB để điện thoại không tràn bộ nhớ (4K HQ tối đa khoảng 3 phút 45 giây, 1080p HQ tới 10 phút). Hết giới hạn app tự lưu. Đơn đóng lâu hơn thì chọn 2K.
+- 2K/4K tuỳ camera và trình duyệt có hỗ trợ không. Nếu không, app báo và dùng mức cao nhất có thể. Nếu thấy hình giật ở 4K, hoặc tải lên Drive quá lâu bằng 4G, chuyển về 2K.
 - Video **Tải lên** (từ camera gốc) cũng giữ được tới độ phân giải đã chọn, với bitrate HQ tương ứng.
 
 **Để video rõ nét:**
