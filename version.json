@@ -1,5 +1,5 @@
 {
-  "version": "3.5",
+  "version": "3.6",
   "date": "2026-12-12",
-  "notes": "Thẻ báo tải lên Drive (%, tốc độ, còn bao lâu); mất mạng tạm dừng rồi tải tiếp, không tải lại; chấm điểm bằng chứng; trợ lý thông minh."
+  "notes": "Tìm theo mã vận đơn trong Đã lưu: hiện đúng video/ảnh của mã, link Drive ngắn gọn và nút Sao chép; báo khi mã không hợp lệ hoặc không có."
 }

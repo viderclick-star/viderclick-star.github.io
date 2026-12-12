@@ -153,6 +153,25 @@ details{background:#0f1012;border:1px solid var(--line);border-radius:12px;paddi
 details summary{font-weight:600;cursor:pointer}details ol{padding-left:20px;margin:8px 0;color:#cfd1d6;font-size:14px}
 code{background:#24262b;padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
 .item{padding:12px 0;border-bottom:1px solid #202227}
+.srch{padding:10px 16px 0}
+.sbox{display:flex;align-items:center;gap:8px;height:48px;border-radius:12px;border:1.5px solid #3b82f6;background:#0f1012;padding:0 6px 0 12px}
+.sbox .ic{width:20px;height:20px;color:#93c5fd;flex:none}
+.sbox input{flex:1;min-width:0;height:100%;border:0;background:none;color:#fff;font-size:16px;font-weight:700;letter-spacing:.3px;outline:none}
+.sbox input::placeholder{font-weight:400;color:#6b7280;letter-spacing:0}
+.sbox .icon{width:36px;height:36px}
+#qRes:empty{display:none}
+#qRes{padding:6px 0 4px}
+.qmsg{font-size:14px;color:var(--mute);padding:10px 2px}
+.qmsg.bad{color:#fca5a5}.qmsg b{color:#fff}
+.qmsg .btn{margin-top:8px}
+.qhead{font-size:13px;color:#86efac;font-weight:700;padding:8px 2px 4px}
+.qr{background:#14161a;border:1px solid #26303d;border-radius:12px;padding:10px 12px;margin:8px 0}
+.qr .t{font-size:13px;color:#cbd5e1;margin-bottom:6px}.qr .t b{color:#fff}
+.qr .l{display:flex;align-items:center;gap:8px}
+.qr .l code{flex:1;min-width:0;font-size:13px;color:#93c5fd;background:#0b1220;border-radius:8px;padding:8px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:inherit;font-size:12.5px}
+.qr .l .btn{flex:none}
+.qr .w{font-size:13px;color:#fcd34d}
+.qall{width:100%;margin-top:4px}
 .item .n{font-weight:700;font-size:14px;overflow-wrap:anywhere}.item .m{font-size:12px;color:var(--mute);margin:2px 0 8px}
 .item .a{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .st{font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;background:#24262b}
@@ -179,7 +198,7 @@ code{background:#24262b;padding:1px 5px;border-radius:5px;overflow-wrap:anywhere
 <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></symbol>
 <symbol id="i-sheet" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 9v12"/><path d="M15 9v12"/></symbol>
 <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
-<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-3.6-3.6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
 </svg>
 <div id="app">
   <header class="top">
@@ -326,6 +345,7 @@ code{background:#24262b;padding:1px 5px;border-radius:5px;overflow-wrap:anywhere
 <div class="ovl" id="dlgList">
   <div class="sheet">
     <header><h2>Video &amp; ảnh</h2><a class="btn sm ghost" id="btnSheet" target="_blank" rel="noopener" hidden><svg class="ic"><use href="#i-sheet"/></svg>Sổ</a>&nbsp;<button class="btn sm ghost" id="btnUpAll" type="button"><svg class="ic"><use href="#i-cloud"/></svg>Tải lên Drive</button>&nbsp;<button class="icon" id="btnCloseList" type="button" aria-label="Đóng"><svg class="ic"><use href="#i-x"/></svg></button></header>
+    <div class="srch"><div class="sbox"><svg class="ic"><use href="#i-search"/></svg><input id="qCode" enterkeyhint="search" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Tìm mã vận đơn – VD SPXVN06391292337C" aria-label="Tìm mã vận đơn"><button class="icon" id="qClear" type="button" aria-label="Xoá" hidden><svg class="ic"><use href="#i-x"/></svg></button></div><div id="qRes"></div></div>
     <div class="body" id="listBody"></div>
   </div>
 </div>
@@ -1788,12 +1808,17 @@ async function upDone(it) {
     try { const reg = await navigator.serviceWorker.getRegistration(); reg && reg.showNotification('Đã lên Google Drive ✓', {body: (it.name || '') + ' – sẵn sàng gửi Shopee', icon: 'icon-192.png', tag: 'cdh-up-' + it.id}); } catch {}
   }
 }
-async function copyLink(it) {
+// Link Drive chuẩn, ngắn gọn: https://drive.google.com/file/d/<mã file>/view
+const dLink = it => it.fileId ? `https://drive.google.com/file/d/${it.fileId}/view` : (it.link || '');
+async function copyText(txt, msg) {
   let ok = false;
-  try { await navigator.clipboard.writeText(it.link); ok = true; } catch {}
-  if (!ok) { const ta = document.createElement('textarea'); ta.value = it.link; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { ok = document.execCommand('copy'); } catch {} ta.remove(); }
-  toast(ok ? 'Đã sao chép link – dán vào khiếu nại Shopee' : it.link, ok ? 3000 : 9000);
+  try { await navigator.clipboard.writeText(txt); ok = true; } catch {}
+  if (!ok) { const ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { ok = document.execCommand('copy'); } catch {} ta.remove(); }
+  if (ok) try { navigator.vibrate && navigator.vibrate(40); } catch {}
+  toast(ok ? msg : txt, ok ? 3000 : 9000);
+  return ok;
 }
+const copyLink = it => copyText(dLink(it), 'Đã sao chép link – dán vào khiếu nại Shopee');
 function upIdle() { const c = $('upCard'); if (!c.classList.contains('done')) c.className = ''; }
 /* ---------------- Sổ nhật ký Google Sheets ---------------- */
 const SHEET_NAME = 'Nhật ký video đóng hàng';
@@ -1903,7 +1928,7 @@ function renderList() {
       <div class="a"><span class="st ${cls}">${lb}</span>
         ${it.blob ? '<button class="btn sm ghost" data-a="dl" type="button"><svg class="ic"><use href="#i-dl"/></svg>Tải về</button>' : ''}
         ${it.blob && it.status !== 'up' && it.status !== 'done' ? '<button class="btn sm ghost" data-a="up" type="button"><svg class="ic"><use href="#i-cloud"/></svg>Lên Drive</button>' : ''}
-        ${it.link ? `<a class="btn sm ghost" href="${esc(it.link)}" target="_blank" rel="noopener"><svg class="ic"><use href="#i-ext"/></svg>Mở</a><button class="btn sm ghost" data-a="cp" type="button" style="color:#93c5fd">Sao chép link</button>` : ''}
+        ${it.link ? `<a class="btn sm ghost" href="${esc(dLink(it))}" target="_blank" rel="noopener"><svg class="ic"><use href="#i-ext"/></svg>Mở</a><button class="btn sm ghost" data-a="cp" type="button" style="color:#93c5fd">Sao chép link</button>` : ''}
         ${it.status !== 'up' ? '<button class="btn sm ghost" data-a="rm" type="button" aria-label="Xoá" style="margin-left:auto"><svg class="ic"><use href="#i-trash"/></svg></button>' : ''}
       </div>
       ${evHTML(it)}
@@ -1911,6 +1936,67 @@ function renderList() {
     </div>`;
   }).join('');
 }
+/* ---------------- Tìm theo mã vận đơn ---------------- */
+const normCode = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+const codeOk = c => { try { return new RegExp(cfg.regex || DEF.regex).test(c); } catch { return /^SPXVN\d{10,13}[A-Z]?$/.test(c); } };
+const shortLink = u => { const m = String(u).match(/\/d\/([\w-]+)/); return m ? 'drive/' + (m[1].length > 10 ? m[1].slice(0, 4) + '…' + m[1].slice(-4) : m[1]) : String(u).replace(/^https?:\/\//, '').slice(0, 34); };
+let qSeq = 0, qRows = [], qT = null;
+function qMsg(html) { $('qRes').innerHTML = html; }
+async function runSearch(final) {
+  const raw = $('qCode').value, c = normCode(raw), seq = ++qSeq;
+  $('qClear').hidden = !raw;
+  $('listBody').hidden = !!c;
+  if (!c) { qMsg(''); qRows = []; return; }
+  if (!codeOk(c)) {
+    qRows = [];
+    if (!final && c.length < 15 && 'SPXVN'.startsWith(c.slice(0, 5)) ) return qMsg('<div class="qmsg">Nhập đủ mã vận đơn rồi bấm Tìm…</div>');
+    return qMsg(`<div class="qmsg bad">✕ Mã không hợp lệ: <b>${esc(c)}</b><br>Mã vận đơn Shopee có dạng SPXVN + 10–13 chữ số (có thể thêm 1 chữ cái cuối).</div>`);
+  }
+  const loc = items.filter(i => (i.meta.codes || []).map(normCode).includes(c));
+  qShow(c, loc, [], tokenOk() ? 'searching' : 'nologin');
+  if (!tokenOk() || !navigator.onLine) { if (!navigator.onLine) qShow(c, loc, [], 'offline'); return; }
+  let remote = [];
+  try {
+    const q = `name contains '${c}' and trashed=false and mimeType != 'application/vnd.google-apps.folder'`;
+    const j = await (await gfetch('https://www.googleapis.com/drive/v3/files?spaces=drive&pageSize=50&fields=files(id,name,createdTime,mimeType)&q=' + encodeURIComponent(q))).json();
+    const re = new RegExp('^' + c + '([_.]|$)', 'i');
+    remote = (j.files || []).filter(f => re.test(f.name) && !loc.some(i => i.fileId === f.id));
+  } catch (e) { if (seq === qSeq) qShow(c, loc, [], e.login ? 'nologin' : 'neterr'); return; }
+  if (seq === qSeq) qShow(c, loc, remote, 'done');
+}
+function qShow(c, loc, remote, st) {
+  const rows = [
+    ...loc.map(i => ({photo: i.kind === 'photo', name: i.name, t: i.meta.shown, link: i.status === 'done' ? dLink(i) : '', it: i})),
+    ...remote.map(f => ({photo: /^image\//.test(f.mimeType), name: f.name, t: Date.parse(f.createdTime), link: `https://drive.google.com/file/d/${f.id}/view`}))
+  ].sort((a, b) => a.t - b.t);
+  qRows = rows;
+  if (!rows.length) {
+    if (st === 'searching') return qMsg(`<div class="qmsg">Đang tìm <b>${esc(c)}</b> trên Google Drive…</div>`);
+    if (st === 'nologin') return qMsg(`<div class="qmsg bad">✕ Không có video nào của mã <b>${esc(c)}</b> trên máy này.</div><div class="qmsg">Đăng nhập Drive để tìm cả video đã quay trên máy khác hoặc đã xoá khỏi máy.<br><button class="btn sm" id="qLogin" type="button"><svg class="ic"><use href="#i-cloud"/></svg>Đăng nhập Drive và tìm</button></div>`);
+    if (st === 'offline' || st === 'neterr') return qMsg(`<div class="qmsg bad">✕ Không có video nào của mã <b>${esc(c)}</b> trên máy này.</div><div class="qmsg">Không có mạng nên chưa tìm được trên Drive – có mạng thì bấm Tìm lại.</div>`);
+    return qMsg(`<div class="qmsg bad">✕ Không có mã này – chưa có video hoặc ảnh nào của <b>${esc(c)}</b> trên máy và trên Drive.</div>`);
+  }
+  let nv = 0, np = 0;
+  const withLink = rows.filter(r => r.link);
+  qMsg(`<div class="qhead">✓ Tìm thấy ${rows.length} file của mã ${esc(c)}${st === 'searching' ? ' · đang tìm thêm trên Drive…' : ''}</div>` + rows.map((r, k) => {
+    const lbl = r.photo ? 'Ảnh ' + (++np) : 'Video ' + (++nv);
+    return `<div class="qr"><div class="t"><b>${lbl}</b> · ${esc(fFull(new Date(r.t)))} · ${esc(r.name)}</div>${r.link
+      ? `<div class="l"><code title="${esc(r.link)}">${esc(shortLink(r.link))}</code><button class="btn sm" data-q="cp" data-k="${k}" type="button">Sao chép</button><a class="btn sm ghost" href="${esc(r.link)}" target="_blank" rel="noopener" aria-label="Mở"><svg class="ic"><use href="#i-ext"/></svg></a></div>`
+      : `<div class="w">Chưa lên Drive (${esc((ST[r.it.status] || ST.wait)[0])}) – chưa có link.${r.it.blob ? ` <button class="btn sm" data-q="up" data-k="${k}" type="button">Tải lên ngay</button>` : ''}</div>`}</div>`;
+  }).join('') + (withLink.length > 1 ? `<button class="btn ghost qall" data-q="all" type="button">Sao chép tất cả ${withLink.length} link</button>` : ''));
+}
+$('qCode').addEventListener('input', () => { clearTimeout(qT); qT = setTimeout(() => runSearch(false), 300); });
+$('qCode').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); clearTimeout(qT); runSearch(true); $('qCode').blur(); } });
+$('qClear').onclick = () => { $('qCode').value = ''; runSearch(false); $('qCode').focus(); };
+$('qRes').addEventListener('click', async e => {
+  if (e.target.closest('#qLogin')) { try { await login(); } catch { return; } return runSearch(true); }
+  const b = e.target.closest('button[data-q]'); if (!b) return;
+  const r = qRows[+b.dataset.k];
+  if (b.dataset.q === 'cp' && r) { if (await copyText(r.link, 'Đã sao chép link ' + (r.name || '').replace(/\.[a-z0-9]+$/i, ''))) { b.textContent = 'Đã chép ✓'; setTimeout(() => { b.textContent = 'Sao chép'; }, 2500); } }
+  if (b.dataset.q === 'all') copyText(qRows.filter(x => x.link).map(x => `${x.name.replace(/\.[a-z0-9]+$/i, '')}: ${x.link}`).join('\n'), 'Đã sao chép tất cả link');
+  if (b.dataset.q === 'up' && r && r.it) { r.it.status = 'wait'; r.it.err = ''; if (!tokenOk()) { try { await login(); } catch { return; } } uploadQueue(true); toast('Đang tải lên Drive…'); }
+});
+
 // Chấm điểm bằng chứng khiếu nại Shopee cho từng video/ảnh
 function evidence(it) {
   const m = it.meta || {}, c = [['mã vận đơn', !!(m.codes && m.codes.length)], ['seri', !!(m.serials && m.serials.length)], ['giờ chuẩn', !!(m.time && m.time.ok)], ['vị trí GPS', m.lat != null]];
@@ -1948,7 +2034,7 @@ $('btnUpAll').onclick = uploadAllNow;
 document.querySelectorAll('.ovl').forEach(o => o.addEventListener('click', e => { if (e.target === o) o.classList.remove('on'); }));
 
 /* ---------------- Cập nhật phiên bản ---------------- */
-const APP_VERSION = '3.5';
+const APP_VERSION = '3.6';
 const verNum = v => String(v).split('.').map(n => parseInt(n, 10) || 0);
 function newer(a, b) { const x = verNum(a), y = verNum(b); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let latest = null, updDismissed = '';
