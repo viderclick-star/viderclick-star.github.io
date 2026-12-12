@@ -1,5 +1,5 @@
 {
-  "version": "3.4",
+  "version": "3.5",
   "date": "2026-12-12",
-  "notes": "Giữ đăng nhập Drive khi tắt mở lại app; hết phiên chỉ cần bấm 1 lần Đăng nhập lại, không phải chọn lại tài khoản."
+  "notes": "Thẻ báo tải lên Drive (%, tốc độ, còn bao lâu); mất mạng tạm dừng rồi tải tiếp, không tải lại; chấm điểm bằng chứng; trợ lý thông minh."
 }

@@ -50,6 +50,23 @@ button.chip{cursor:pointer}
 .verrow{display:flex;align-items:center;gap:10px;padding:10px 0}.verrow span{flex:1;font-size:14px}
 #loginBar{display:none;position:absolute;left:12px;right:12px;bottom:12px;background:#2a1d0a;border:1px solid #7c4a03;border-radius:14px;padding:10px 12px;align-items:center;gap:10px;z-index:4}
 #loginBar span{flex:1;font-size:14px;color:#fde68a}
+#upCard{display:none;position:absolute;left:12px;right:12px;bottom:12px;z-index:5;background:rgba(12,24,44,.94);border:1px solid #2b5ea8;border-radius:14px;padding:10px 12px 9px;box-shadow:0 6px 22px rgba(0,0,0,.45);backdrop-filter:blur(6px)}
+#upCard.on{display:block}
+#loginBar[style*="flex"]~#upCard{bottom:78px}
+#upCard .uc1{display:flex;align-items:center;gap:8px;font-size:14px;color:#dbeafe}
+#upCard .uc1 b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+#upCard .uc1 .ic{width:20px;height:20px;flex:none}
+#ucPct{font-weight:800;font-size:16px;color:#fff}
+#upCard .ucbar{height:7px;border-radius:9px;background:rgba(255,255,255,.12);margin:7px 0 5px;overflow:hidden}
+#upCard .ucbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3b82f6,#22d3ee);border-radius:9px;transition:width .3s}
+#upCard.up .ucbar i{background-size:200% 100%;animation:ucflow 1.4s linear infinite;background-image:linear-gradient(90deg,#3b82f6,#22d3ee,#3b82f6)}
+@keyframes ucflow{to{background-position:-200% 0}}
+#ucSub{font-size:12px;color:#9fb6d6;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#ucSub .btn{margin-left:auto}
+#upCard.pause{background:rgba(48,32,6,.95);border-color:#b7791f}#upCard.pause .uc1{color:#fde68a}#upCard.pause .ucbar i{background:#f59e0b;animation:none}#upCard.pause #ucSub{color:#fcd34d}
+#upCard.done{background:rgba(6,40,24,.95);border-color:#16a34a}#upCard.done .uc1{color:#bbf7d0}#upCard.done .ucbar i{background:#22c55e;animation:none}#upCard.done #ucSub{color:#86efac}
+.ev{margin-top:6px;font-size:12px;font-weight:700;padding:4px 9px;border-radius:8px;display:inline-block;background:rgba(245,158,11,.14);color:#fcd34d}
+.ev.ok{background:rgba(34,197,94,.15);color:#86efac}
 .serialrow{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:0 12px 10px;background:var(--panel)}
 .serialrow[hidden]{display:none}
 .slab{font-size:12px;font-weight:700;color:#7dd3fc}
@@ -187,6 +204,7 @@ code{background:#24262b;padding:1px 5px;border-radius:5px;overflow-wrap:anywhere
     <button class="fbtn" id="btnTorch" type="button" aria-label="Đèn"><svg class="ic"><use href="#i-torch"/></svg></button>
     <div id="updBar"><span><b id="updTxt">Có phiên bản mới</b><small id="updNotes"></small></span><button class="btn sm" id="btnUpdate" type="button">Cập nhật</button><button class="icon" id="btnUpdLater" type="button" aria-label="Để sau" style="width:34px;height:34px"><svg class="ic"><use href="#i-x"/></svg></button></div>
     <div id="loginBar"><span>Có video chờ tải lên Drive – bấm để đăng nhập (1 chạm).</span><button class="btn sm" id="btnRelogin" type="button">Đăng nhập lại</button></div>
+    <div id="upCard" aria-live="polite"><div class="uc1"><svg class="ic"><use href="#i-cloud"/></svg><b id="ucTitle"></b><span id="ucPct"></span></div><div class="ucbar"><i id="ucBar"></i></div><div id="ucSub"></div></div>
     <div id="cover">
       <div>
         <h1>Camera Đóng Hàng</h1>
@@ -270,6 +288,8 @@ code{background:#24262b;padding:1px 5px;border-radius:5px;overflow-wrap:anywhere
         <label class="field"><span>Tên thư mục trên Drive</span><input id="sFolder" maxlength="80"></label>
         <div class="row"><label for="sDay">Chia thư mục con theo ngày<small>VD: Video Đóng Hàng / 2026-12-11</small></label><input type="checkbox" class="sw" id="sDay"></div>
         <div class="row"><label for="sAutoUp">Tự tải lên Drive sau khi quay</label><input type="checkbox" class="sw" id="sAutoUp"></div>
+        <div class="row"><label for="sWifi">Chỉ tải lên khi có Wi-Fi<small>Dùng 4G thì video chờ, bắt được Wi-Fi là tự tải tiếp – tiết kiệm dung lượng 4G</small></label><input type="checkbox" class="sw" id="sWifi"></div>
+        <div class="row"><label for="sAssist">Trợ lý thông minh<small>Nhắc khi thiếu sáng, phiếu bị lóa, pin yếu, bộ nhớ sắp đầy</small></label><input type="checkbox" class="sw" id="sAssist"></div>
         <div class="row"><label for="sLocal">Tải thêm một bản về máy</label><input type="checkbox" class="sw" id="sLocal"></div>
         <div class="row"><label for="sSheet">Ghi sổ nhật ký Google Sheets<small>File "Nhật ký video đóng hàng" trong thư mục Drive, mỗi video 1 dòng</small></label><input type="checkbox" class="sw" id="sSheet"></div>
         <div class="row"><label for="sShare">Cho đội Shopee xem bằng link<small>Video tải lên được mở quyền "ai có link đều xem được" để gửi link khi khiếu nại. Video có địa chỉ shop – tắt nếu không muốn.</small></label><input type="checkbox" class="sw" id="sShare"></div>
@@ -328,7 +348,7 @@ const DEF = {shop:'HARMANKARDON', gps:true, addr:true, addrFixed:'', reqSync:tru
   autoRec:true, autoStop:true, requireCode:true, beep:true, regex:'^SPXVN\\d{10,13}[A-Z]?$',
   serialOn:true, serialRe:'^(?=.*\\d)[A-Z0-9-]{6,32}$',
   res:'2160', bitrate:'8', maxMin:'10', clientId:'960860108596-pi1if7pt72pcjr7gc4l0otvkauvltcrr.apps.googleusercontent.com', folder:'Video Đóng Hàng', dayFolder:true, autoUp:true, keepLocal:false,
-  sheetOn:true, shareLink:true, recStart:'both', hqBitrate:'12', sharpen:true, countdown:'7', ver:9};
+  sheetOn:true, shareLink:true, recStart:'both', hqBitrate:'12', sharpen:true, countdown:'7', wifiOnly:false, assist:true, ver:10};
 let cfg = {...DEF};
 try { Object.assign(cfg, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch {}
 if ((+cfg.ver || 0) < 3) { cfg.regex = DEF.regex; cfg.res = DEF.res; cfg.bitrate = DEF.bitrate; }
@@ -338,7 +358,8 @@ if ((+cfg.ver || 0) < 6) { cfg.shareLink = true; cfg.recStart = 'both'; }
 if ((+cfg.ver || 0) < 7) { cfg.sharpen = true; if (!['1080', '1440', '2160'].includes(String(cfg.res))) cfg.res = '1080'; }
 if ((+cfg.ver || 0) < 8) { cfg.res = '2160'; cfg.countdown = '7'; }
 if (!String(cfg.clientId || '').trim()) cfg.clientId = DEF.clientId;
-cfg.ver = 9;
+if ((+cfg.ver || 0) < 10) { cfg.assist = true; }
+cfg.ver = 10;
 const saveCfg = () => { try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch {} };
 
 /* ---------------- Thời gian ---------------- */
@@ -842,6 +863,30 @@ function handleCodes(found) {
   }
 }
 const hints = new Map();
+// Trợ lý thông minh: phân tích hình ngay trên máy (không gửi đi đâu) để nhắc thiếu sáng / phiếu bị lóa
+const asCv = document.createElement('canvas'); asCv.width = 64; asCv.height = 36;
+const asCtx = asCv.getContext('2d', {willReadFrequently: true});
+let asDark = 0, asGlare = 0, asLast = {};
+function assistSay(key, msg, gap = 45000) { const t = Date.now(); if (t - (asLast[key] || 0) < gap) return; asLast[key] = t; toast('💡 ' + msg, 4200); }
+setInterval(() => {
+  if (!cfg.assist || !stream || document.hidden || (typeof imp !== 'undefined' && imp.busy) || !(vid.readyState >= 2 && vid.videoWidth)) return;
+  try {
+    const W = vid.videoWidth, H = vid.videoHeight, cw = W * 0.6, ch = H * 0.6;
+    asCtx.drawImage(vid, (W - cw) / 2, (H - ch) / 2, cw, ch, 0, 0, 64, 36);
+    const d = asCtx.getImageData(0, 0, 64, 36).data; let sum = 0, hot = 0;
+    for (let i = 0; i < d.length; i += 4) { const y = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]; sum += y; if (y > 250) hot++; }
+    const mean = sum / (d.length / 4), hotR = hot / (d.length / 4);
+    asDark = mean < 55 ? asDark + 1 : 0; asGlare = hotR > 0.18 ? asGlare + 1 : 0;
+    if (asDark >= 3) assistSay('dark', $('btnTorch').style.visibility === 'visible' && !torchOn ? 'Thiếu sáng – bấm nút đèn pin để video rõ hơn' : 'Thiếu sáng – bật thêm đèn phòng để video rõ hơn');
+    if (asGlare >= 3) assistSay('glare', 'Phiếu bị lóa sáng – nghiêng phiếu một chút để camera đọc rõ chữ');
+  } catch {}
+}, 1500);
+async function assistBeforeRec() {
+  if (!cfg.assist) return;
+  try { if (navigator.getBattery) { const b = await navigator.getBattery(); if (!b.charging && b.level < 0.2) assistSay('bat', `Pin còn ${Math.round(b.level * 100)}% – quay 4K tốn pin, nên cắm sạc`, 300000); } } catch {}
+  try { if (navigator.storage && navigator.storage.estimate) { const e = await navigator.storage.estimate(); if (e.quota && e.quota - e.usage < 1.5 * 1073741824) assistSay('disk', 'Bộ nhớ sắp đầy – mở Đã lưu, tải các video lên Drive để giải phóng', 300000); } } catch {}
+  if (cfg.wifiOnly && onWifiRule()) assistSay('wifi', 'Đang dùng 4G – video sẽ chờ Wi-Fi mới tải lên Drive', 300000);
+}
 function hint(key, msg) { const t = Date.now(); if (t - (hints.get(key) || 0) < 8000) return; hints.set(key, t); toast(msg, 2600); }
 function addSerial(c, manual) {
   serials.push(c);
@@ -955,7 +1000,7 @@ function startRec() {
   rec.start(1000);
   recording = true; recT0 = performance.now();
   $('btnRec').classList.add('on'); $('btnFlip').disabled = true; document.body.classList.add('rec');
-  tones([[660, 0, 0.12], [990, 0.14, 0.18]], 250);
+  tones([[660, 0, 0.12], [990, 0.14, 0.18]], 250); assistBeforeRec();
   recTimerTick(); clearInterval(recTimer); recTimer = setInterval(recTimerTick, 500);
   try { document.title = '● Đang quay – Camera Đóng Hàng'; } catch {}
   clearTimeout(maxTimer);
@@ -1543,7 +1588,8 @@ function driveChip() {
   const t = $('driveTxt');
   const nPend = items.filter(i => i.blob && i.status !== 'done').length, up = items.find(i => i.status === 'up');
   if (!cfg.clientId) { c.className = 'chip'; t.textContent = 'Chưa cài'; }
-  else if (up) { c.className = 'chip ok'; t.textContent = Math.round((up.progress || 0) * 100) + '%'; }
+  else if (up) { c.className = 'chip ok'; t.textContent = '↑ ' + Math.round((up.progress || 0) * 100) + '%'; }
+  else if (items.some(i => i.status === 'pause')) { c.className = 'chip warn'; t.textContent = '⏸ Chờ mạng'; }
   else if (nPend) { c.className = 'chip warn'; t.textContent = 'Tải lên ' + nPend; }
   else if (tokenOk()) { c.className = 'chip ok'; t.textContent = 'Drive ✓'; }
   else { c.className = 'chip warn'; t.textContent = 'Drive'; }
@@ -1552,6 +1598,7 @@ function driveChip() {
 }
 // Nút Drive trên thanh trên cùng = nút "Tải lên Drive": đăng nhập nếu cần rồi tải lên tất cả video/ảnh đang chờ
 async function uploadAllNow() {
+  try { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission().catch(() => {}); } catch {}
   if (!cfg.clientId) { toast('Chưa kết nối Google Drive – dán Client ID trong Cài đặt', 3500); openSettings(); return; }
   items.forEach(i => { if (i.blob && i.status !== 'done' && i.status !== 'up') { i.status = 'wait'; i.err = ''; } });
   if (!tokenOk()) { try { await login(); } catch { return; } }
@@ -1612,7 +1659,45 @@ async function driveName(it, parent) {
   }
   return it.name;
 }
-async function uploadItem(it) {
+// ---- Tải lên thông minh: chia khúc 8 MB, mất mạng thì tạm dừng, có mạng lại hỏi Drive đã nhận tới đâu rồi tải tiếp ----
+const CHUNK = 8 * 1024 * 1024; // bội số của 256 KB theo yêu cầu của Drive
+function xput(url, body, headers, onprog) {
+  return new Promise((ok, no) => {
+    const x = new XMLHttpRequest(); x.open('PUT', url); x.timeout = 180000;
+    for (const k in headers) x.setRequestHeader(k, headers[k]);
+    if (onprog) x.upload.onprogress = e => onprog(e.loaded);
+    x.onload = () => ok(x);
+    x.onerror = x.ontimeout = x.onabort = () => no(Object.assign(new Error('Mất kết nối mạng'), {net: true}));
+    x.send(body);
+  });
+}
+const rangeEnd = x => { const m = (x.getResponseHeader('Range') || '').match(/(\d+)\s*$/); return m ? +m[1] + 1 : -1; };
+const onWifiRule = () => cfg.wifiOnly && navigator.connection && navigator.connection.type === 'cellular';
+function netReady() { return navigator.onLine && !onWifiRule(); }
+let netWake = null;
+const kickNet = () => { if (netWake) { const f = netWake; netWake = null; f(); } };
+addEventListener('online', kickNet);
+try { navigator.connection && navigator.connection.addEventListener('change', () => { kickNet(); uploadQueue(false); }); } catch {}
+async function pauseFor(it, tries) {
+  it.status = 'pause'; it.err = onWifiRule() ? 'Đang dùng 4G – chờ Wi-Fi' : !navigator.onLine ? 'Mất mạng – sẽ tải tiếp khi có mạng' : 'Mạng chập chờn – đang thử lại';
+  renderList(); upPaint(it); persist(it);
+  // Đợi sự kiện có mạng, hoặc thử lại sau tối đa 20 giây
+  await new Promise(r => { netWake = r; setTimeout(kickNet, Math.min(20000, 2000 * (1 + tries))); });
+}
+async function askOffset(it) {
+  for (let tries = 0; ; tries++) {
+    if (!netReady()) { await pauseFor(it, tries); continue; }
+    let x;
+    try { x = await xput(it.sess, null, {'Content-Range': `bytes */${it.blob.size}`}); }
+    catch { await pauseFor(it, tries); continue; }
+    if (x.status === 308) { it.status = 'up'; it.err = ''; it.upOff = Math.max(0, rangeEnd(x)); renderList(); return {off: it.upOff}; }
+    if (x.status === 200 || x.status === 201) { try { return {done: JSON.parse(x.responseText)}; } catch { return {done: {}}; } }
+    if (x.status === 404 || x.status === 410) return {expired: true};
+    if (x.status >= 500 || x.status === 429 || x.status === 0) { await pauseFor(it, tries); continue; }
+    throw new Error('Drive báo lỗi ' + x.status);
+  }
+}
+async function newSession(it) {
   const root = await folderId(cfg.folder || DEF.folder, null);
   const parent = cfg.dayFolder ? await folderId(dayName(new Date(it.meta.shown)), root) : root;
   const type = it.blob.type || 'video/mp4';
@@ -1624,14 +1709,92 @@ async function uploadItem(it) {
   });
   const loc = init.headers.get('Location');
   if (!loc) throw new Error('Drive không trả về địa chỉ tải lên');
-  return new Promise((ok, no) => {
-    const x = new XMLHttpRequest(); x.open('PUT', loc); x.setRequestHeader('Content-Type', type);
-    x.upload.onprogress = e => { if (e.lengthComputable) { it.progress = e.loaded / e.total; paintProgress(it); driveChip(); } };
-    x.onload = () => { if (x.status >= 200 && x.status < 300) { try { ok(JSON.parse(x.responseText)); } catch { ok({}); } } else if (x.status === 401) { token = ''; const e = new Error('login'); e.login = true; no(e); } else no(new Error('Tải lên lỗi ' + x.status)); };
-    x.onerror = () => no(new Error('Mất kết nối mạng'));
-    x.send(it.blob);
-  });
+  it.sess = loc; it.sessSize = it.blob.size; it.sessT = Date.now(); it.upOff = 0;
+  await persist(it);
 }
+async function uploadItem(it) {
+  const size = it.blob.size;
+  let off = 0;
+  const fresh = it.sess && it.sessSize === size && Date.now() - (it.sessT || 0) < 6 * 864e5;
+  if (fresh) {
+    const q = await askOffset(it);
+    if (q.done) return q.done;
+    if (q.expired) it.sess = ''; else off = q.off;
+  } else it.sess = '';
+  if (!it.sess) { await newSession(it); off = 0; }
+  upBegin(it, off);
+  for (let fails = 0; off < size;) {
+    if (!netReady()) { const q = await askOffset(it); if (q.done) return q.done; if (q.expired) { it.sess = ''; return uploadItem(it); } off = q.off; upBegin(it, off); continue; }
+    const end = Math.min(size, off + CHUNK);
+    let x;
+    try {
+      x = await xput(it.sess, it.blob.slice(off, end), {'Content-Range': `bytes ${off}-${end - 1}/${size}`}, l => { it.progress = (off + l) / size; upTick(it, off + l); });
+    } catch {
+      const q = await askOffset(it); if (q.done) return q.done; if (q.expired) { it.sess = ''; return uploadItem(it); }
+      off = q.off; upBegin(it, off); continue;
+    }
+    if (x.status === 308) { const r = rangeEnd(x); off = r >= 0 ? r : end; it.upOff = off; it.progress = off / size; upTick(it, off); fails = 0; continue; }
+    if (x.status === 200 || x.status === 201) { it.progress = 1; try { return JSON.parse(x.responseText); } catch { return {}; } }
+    if (x.status === 404 || x.status === 410) { it.sess = ''; return uploadItem(it); }
+    if (x.status >= 500 || x.status === 429 || x.status === 0) {
+      if (++fails > 10) throw new Error('Drive đang bận – bấm Lên Drive để tải tiếp');
+      await sleep(Math.min(30000, 800 * 2 ** fails));
+      const q = await askOffset(it); if (q.done) return q.done; off = q.off || 0; continue;
+    }
+    throw new Error('Tải lên lỗi ' + x.status);
+  }
+  const q = await askOffset(it); return q.done || {};
+}
+
+// ---- Thẻ thông báo tải lên (tiến độ, tốc độ, thời gian còn lại, tạm dừng, hoàn tất) ----
+let upS = null, upHideT = null, upPaintT = 0;
+const fMB = b => (b / 1048576).toFixed(b < 10485760 ? 1 : 0);
+function fEta(s) { s = Math.round(s); return s < 60 ? s + ' giây' : Math.floor(s / 60) + ' phút ' + String(s % 60).padStart(2, '0') + ' giây'; }
+function upBegin(it, off) { upS = {it, t: performance.now(), b: off, speed: 0, at: off}; it.progress = off / it.blob.size; it.status = 'up'; it.err = ''; upPaint(it, true); }
+function upTick(it, at) {
+  if (!upS || upS.it !== it) upBegin(it, at);
+  const now = performance.now(), dt = (now - upS.t) / 1000;
+  if (dt >= 0.8) { const v = (at - upS.b) / dt; upS.speed = upS.speed ? upS.speed * 0.6 + v * 0.4 : v; upS.t = now; upS.b = at; }
+  upS.at = at;
+  if (now - upPaintT > 250) { upPaintT = now; upPaint(it); paintProgress(it); driveChip(); }
+}
+function upPaint(it, force) {
+  const c = $('upCard'); clearTimeout(upHideT);
+  const size = (it.blob && it.blob.size) || it.size || 1, at = Math.max(upS && upS.it === it ? upS.at : 0, it.upOff || 0, (it.progress || 0) * size);
+  const pct = Math.min(100, Math.floor(at / size * 100));
+  const waiting = items.filter(i => i !== it && i.blob && i.status !== 'done' && i.status !== 'err').length;
+  const nm = esc((it.name || '').replace(/\.[a-z0-9]+$/i, ''));
+  c.className = 'on ' + (it.status === 'pause' ? 'pause' : 'up');
+  $('ucBar').style.width = pct + '%'; $('ucPct').textContent = pct + '%';
+  if (it.status === 'pause') {
+    $('ucTitle').textContent = '⏸ Tạm dừng tải lên ' + (it.name || '').replace(/\.[a-z0-9]+$/i, '');
+    $('ucSub').innerHTML = `${esc(it.err || 'Chờ mạng')} · đã lên ${fMB(at)}/${fMB(size)} MB, không phải tải lại từ đầu`;
+  } else {
+    const sp = upS && upS.it === it ? upS.speed : 0;
+    $('ucTitle').textContent = 'Đang tải lên Drive: ' + (it.name || '').replace(/\.[a-z0-9]+$/i, '');
+    $('ucSub').innerHTML = `${fMB(at)}/${fMB(size)} MB${sp > 1000 ? ` · ${(sp / 1048576).toFixed(1)} MB/s · còn ~${fEta((size - at) / sp)}` : ' · đang đo tốc độ…'}${waiting ? ` · còn ${waiting} file chờ` : ''}`;
+  }
+  void nm;
+}
+async function upDone(it) {
+  const c = $('upCard'); clearTimeout(upHideT);
+  c.className = 'on done'; $('ucBar').style.width = '100%'; $('ucPct').textContent = '✓';
+  $('ucTitle').textContent = 'Đã lên Google Drive: ' + (it.name || '').replace(/\.[a-z0-9]+$/i, '');
+  $('ucSub').innerHTML = `${fMB(it.size || 0)} MB · ${cfg.shareLink ? 'nhân viên Shopee mở link xem được' : 'link riêng tư'}${it.link ? '<button class="btn sm" id="ucCopy" type="button">Sao chép link</button>' : ''}`;
+  const b = $('ucCopy'); if (b) b.onclick = () => copyLink(it);
+  tones([[784, 0, 0.1], [1175, 0.12, 0.22]], [60, 40, 60]);
+  upHideT = setTimeout(() => { if (c.classList.contains('done')) c.className = ''; }, 9000);
+  if (document.hidden && 'Notification' in window && Notification.permission === 'granted') {
+    try { const reg = await navigator.serviceWorker.getRegistration(); reg && reg.showNotification('Đã lên Google Drive ✓', {body: (it.name || '') + ' – sẵn sàng gửi Shopee', icon: 'icon-192.png', tag: 'cdh-up-' + it.id}); } catch {}
+  }
+}
+async function copyLink(it) {
+  let ok = false;
+  try { await navigator.clipboard.writeText(it.link); ok = true; } catch {}
+  if (!ok) { const ta = document.createElement('textarea'); ta.value = it.link; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { ok = document.execCommand('copy'); } catch {} ta.remove(); }
+  toast(ok ? 'Đã sao chép link – dán vào khiếu nại Shopee' : it.link, ok ? 3000 : 9000);
+}
+function upIdle() { const c = $('upCard'); if (!c.classList.contains('done')) c.className = ''; }
 /* ---------------- Sổ nhật ký Google Sheets ---------------- */
 const SHEET_NAME = 'Nhật ký video đóng hàng';
 const HEAD = ['STT', 'Ngày', 'Giờ', 'Mã vận đơn', 'Mã seri sản phẩm', 'Tên shop', 'Thời lượng / Loại', 'Dung lượng (MB)', 'Link video / ảnh', 'Vị trí', 'Đồng hồ điện thoại', 'Mốc sắp xếp', 'Nguồn giờ', 'Giờ tải lên Drive (máy chủ Google)', 'SHA-256 (dấu vân tay file)', 'Mã xác thực'];
@@ -1693,31 +1856,37 @@ async function uploadQueue(force) {
   const unlogged = () => cfg.sheetOn ? items.filter(i => i.status === 'done' && i.fileId && !i.logged) : [];
   if (!todo.length && !unlogged().length) return;
   if (!cfg.clientId) { driveChip(); return; }
-  if (!tokenOk()) { todo.forEach(i => { i.status = 'login'; }); renderList(); driveChip(); return; }
-  uploading = true;
+  // Video đã có phiên tải dở thì tải tiếp được cả khi phiên đăng nhập hết hạn (phiên tải Drive giữ 7 ngày)
+  if (!tokenOk()) { todo.forEach(i => { if (!i.sess) i.status = 'login'; }); renderList(); driveChip(); }
+  const run = tokenOk() ? todo : todo.filter(i => i.sess);
+  const unshared = () => cfg.shareLink ? items.filter(i => i.status === 'done' && i.fileId && i.needShare) : [];
+  if (!run.length && !(tokenOk() && (unlogged().length || unshared().length))) return;
+  uploading = true; keepAwake();
   try {
-    for (const it of todo.reverse()) {
-      if (!navigator.onLine) { it.status = 'wait'; it.err = 'Đang offline'; continue; }
-      it.status = 'up'; it.progress = 0; it.err = ''; renderList();
+    for (const it of run.reverse()) {
+      if (!it.blob || it.status === 'done') continue;
+      it.status = 'up'; it.progress = it.progress || 0; it.err = ''; renderList();
       try {
         const r = await uploadItem(it);
-        it.status = 'done'; it.link = r.webViewLink || ''; it.fileId = r.id || ''; it.created = r.createdTime || ''; it.blob = null; it.progress = 1;
+        it.status = 'done'; it.link = r.webViewLink || ''; it.fileId = r.id || ''; it.created = r.createdTime || ''; it.blob = null; it.progress = 1; it.sess = ''; it.needShare = !!(cfg.shareLink && it.fileId);
+        if (it.needShare && tokenOk()) { try { await gfetch(`https://www.googleapis.com/drive/v3/files/${it.fileId}/permissions`, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({role: 'reader', type: 'anyone'})}); it.needShare = false; } catch (e) { if (e.login) token = ''; } }
         await persist(it);
-        if (cfg.shareLink && it.fileId) { try { await gfetch(`https://www.googleapis.com/drive/v3/files/${it.fileId}/permissions`, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({role: 'reader', type: 'anyone'})}); } catch {} }
+        upDone(it);
       } catch (e) {
-        if (e.login) { items.filter(i => i.blob && i.status !== 'done').forEach(i => i.status = 'login'); break; }
-        it.status = 'err'; it.err = e.message; await persist(it);
+        if (e.login) { items.filter(i => i.blob && i.status !== 'done' && !i.sess).forEach(i => i.status = 'login'); if (!it.sess) continue; }
+        it.status = 'err'; it.err = e.message; await persist(it); upIdle();
       }
       renderList();
     }
+    if (tokenOk()) for (const it of unshared()) { try { await gfetch(`https://www.googleapis.com/drive/v3/files/${it.fileId}/permissions`, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({role: 'reader', type: 'anyone'})}); it.needShare = false; await persist(it); } catch {} }
     if (tokenOk()) for (const it of unlogged().reverse()) { await tryLog(it); renderList(); }
   } catch (e) { if (e.login) items.filter(i => i.blob && i.status !== 'done').forEach(i => i.status = 'login'); }
-  finally { uploading = false; renderList(); driveChip(); }
+  finally { uploading = false; renderList(); driveChip(); if (!items.some(i => i.status === 'up' || i.status === 'pause')) upIdle(); }
 }
 addEventListener('online', () => uploadQueue(false));
 
 /* ---------------- Danh sách video ---------------- */
-const ST = {wait: ['Chờ tải lên', 'wait'], login: ['Cần đăng nhập Drive', 'wait'], up: ['Đang tải lên', 'up'], done: ['Đã lưu Drive', 'done'], err: ['Lỗi', 'err']};
+const ST = {pause: ['Tạm dừng – chờ mạng', 'wait'], wait: ['Chờ tải lên', 'wait'], login: ['Cần đăng nhập Drive', 'wait'], up: ['Đang tải lên', 'up'], done: ['Đã lưu Drive', 'done'], err: ['Lỗi', 'err']};
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 function renderList() {
   const pend = items.filter(i => i.status !== 'done').length, b = $('badge');
@@ -1737,9 +1906,21 @@ function renderList() {
         ${it.link ? `<a class="btn sm ghost" href="${esc(it.link)}" target="_blank" rel="noopener"><svg class="ic"><use href="#i-ext"/></svg>Mở</a><button class="btn sm ghost" data-a="cp" type="button" style="color:#93c5fd">Sao chép link</button>` : ''}
         ${it.status !== 'up' ? '<button class="btn sm ghost" data-a="rm" type="button" aria-label="Xoá" style="margin-left:auto"><svg class="ic"><use href="#i-trash"/></svg></button>' : ''}
       </div>
+      ${evHTML(it)}
       ${it.status === 'up' ? `<div class="bar"><i style="width:${Math.round((it.progress || 0) * 100)}%"></i></div>` : ''}
     </div>`;
   }).join('');
+}
+// Chấm điểm bằng chứng khiếu nại Shopee cho từng video/ảnh
+function evidence(it) {
+  const m = it.meta || {}, c = [['mã vận đơn', !!(m.codes && m.codes.length)], ['seri', !!(m.serials && m.serials.length)], ['giờ chuẩn', !!(m.time && m.time.ok)], ['vị trí GPS', m.lat != null]];
+  if (it.kind !== 'photo') c.push(['dài ≥ 15 giây', (it.dur || 0) >= 15000]);
+  c.push(['đã lên Drive', it.status === 'done' && !!it.link]);
+  return c;
+}
+function evHTML(it) {
+  const c = evidence(it), ok = c.filter(x => x[1]).length, miss = c.filter(x => !x[1]).map(x => x[0]);
+  return `<div class="ev${miss.length ? '' : ' ok'}">${miss.length ? `Bằng chứng ${ok}/${c.length} · thiếu: ${esc(miss.join(', '))}` : `✓ Đủ chuẩn khiếu nại Shopee ${ok}/${c.length}`}</div>`;
 }
 function paintProgress(it) {
   const el = document.querySelector(`.item[data-id="${it.id}"] .bar i`);
@@ -1750,13 +1931,7 @@ $('listBody').addEventListener('click', async e => {
   const id = b.closest('.item').dataset.id, it = items.find(i => i.id === id); if (!it) return;
   const a = b.dataset.a;
   if (a === 'dl') downloadItem(it);
-  if (a === 'cp') {
-    const txt = `${it.name.replace(/\.[a-z0-9]+$/i, '')} – ${it.link}`;
-    let ok = false;
-    try { await navigator.clipboard.writeText(it.link); ok = true; } catch {}
-    if (!ok) { const ta = document.createElement('textarea'); ta.value = it.link; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { ok = document.execCommand('copy'); } catch {} ta.remove(); }
-    toast(ok ? 'Đã sao chép link – dán vào khiếu nại Shopee' : txt, ok ? 3000 : 9000);
-  }
+  if (a === 'cp') copyLink(it);
   if (a === 'up') {
     it.status = 'wait'; it.err = '';
     if (!tokenOk()) { try { await login(); } catch { renderList(); return; } }
@@ -1773,7 +1948,7 @@ $('btnUpAll').onclick = uploadAllNow;
 document.querySelectorAll('.ovl').forEach(o => o.addEventListener('click', e => { if (e.target === o) o.classList.remove('on'); }));
 
 /* ---------------- Cập nhật phiên bản ---------------- */
-const APP_VERSION = '3.4';
+const APP_VERSION = '3.5';
 const verNum = v => String(v).split('.').map(n => parseInt(n, 10) || 0);
 function newer(a, b) { const x = verNum(a), y = verNum(b); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let latest = null, updDismissed = '';
@@ -1814,7 +1989,7 @@ setInterval(() => checkUpdate(false), 30 * 60e3);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkUpdate(false); });
 
 /* ---------------- Màn hình cài đặt ---------------- */
-const F = {sShop: 'shop', sGps: 'gps', sAddr: 'addr', sAddrFixed: 'addrFixed', sAutoRec: 'autoRec', sAutoStop: 'autoStop', sReq: 'requireCode', sBeep: 'beep', sRegex: 'regex', sRes: 'res', sBitrate: 'bitrate', sMax: 'maxMin', sClient: 'clientId', sFolder: 'folder', sDay: 'dayFolder', sAutoUp: 'autoUp', sLocal: 'keepLocal', sSerialOn: 'serialOn', sSerialRe: 'serialRe', sSheet: 'sheetOn', sShare: 'shareLink', sReqSync: 'reqSync', sScanDebug: 'scanDebug', sRecStart: 'recStart', sSharp: 'sharpen', sCountdown: 'countdown'};
+const F = {sShop: 'shop', sGps: 'gps', sAddr: 'addr', sAddrFixed: 'addrFixed', sAutoRec: 'autoRec', sAutoStop: 'autoStop', sReq: 'requireCode', sBeep: 'beep', sRegex: 'regex', sRes: 'res', sBitrate: 'bitrate', sMax: 'maxMin', sClient: 'clientId', sFolder: 'folder', sDay: 'dayFolder', sAutoUp: 'autoUp', sLocal: 'keepLocal', sSerialOn: 'serialOn', sSerialRe: 'serialRe', sSheet: 'sheetOn', sShare: 'shareLink', sReqSync: 'reqSync', sScanDebug: 'scanDebug', sRecStart: 'recStart', sSharp: 'sharpen', sCountdown: 'countdown', sWifi: 'wifiOnly', sAssist: 'assist'};
 let clockTimer = null;
 function openSettings() {
   for (const [id, k] of Object.entries(F)) { const el = $(id); if (el.type === 'checkbox') el.checked = !!cfg[k]; else el.value = cfg[k]; }
@@ -1878,7 +2053,7 @@ addEventListener('beforeunload', e => { if (recording || uploading) { e.preventD
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
   $('verNow').textContent = APP_VERSION; checkUpdate(false);
   const saved = await DB.all();
-  items = (saved || []).sort((a, b) => b.created - a.created).map(i => ({...i, status: i.status === 'up' ? 'wait' : i.status}));
+  items = (saved || []).sort((a, b) => ((b.meta && b.meta.shown) || 0) - ((a.meta && a.meta.shown) || 0)).map(i => ({...i, status: i.status === 'up' || i.status === 'pause' ? 'wait' : i.status}));
   renderList(); paintSheetBtn(); paintTime(); syncTime(false);
   requestAnimationFrame(loop);
   const waitGis = setInterval(() => { if (window.google && google.accounts) { clearInterval(waitGis); driveChip(); if (tokenOk()) uploadQueue(false); } }, 500);
