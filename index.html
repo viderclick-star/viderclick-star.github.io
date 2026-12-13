@@ -264,6 +264,9 @@ html,body{font-family:-apple-system,"SF Pro Text","SF Pro Display",system-ui,"Se
 .sw:checked{background:var(--ok)}.sw:checked::after{left:22px}
 details{background:var(--fill2);border:0;border-radius:12px}
 .srch{padding:4px 16px 0}
+.fold{display:flex;align-items:center;gap:10px;width:100%;margin-top:10px;background:var(--cell);border:0;border-radius:14px;padding:10px 12px;color:#fff;text-align:left}
+.fold img{width:30px;height:30px;border-radius:8px;flex:none}.fold span{flex:1;min-width:0}.fold b{display:block;font-size:14px;font-weight:600}
+.fold small{display:block;font-size:12px;color:#8e8e93;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fold .ic{color:#8e8e93;width:18px;height:18px}
 .sbox{background:var(--fill);border:0;border-radius:12px;height:44px}
 .sbox:focus-within{box-shadow:0 0 0 2px var(--acc)}
 .sbox .ic{color:#8e8e93}
@@ -450,7 +453,7 @@ details{background:var(--fill2);border:0;border-radius:12px}
 <div class="ovl" id="dlgList">
   <div class="sheet">
     <header><h2><img class="" src="ico/library.webp" alt="">Đã lưu</h2><a class="btn sm ghost" id="btnSheet" target="_blank" rel="noopener" hidden><img class="mi" src="ico/report.webp" alt="">Sổ</a><button class="btn sm ghost" id="btnUpAll" type="button"><img class="mi" src="ico/upload.webp" alt="">Drive</button>&nbsp;<button class="icon" id="btnCloseList" type="button" aria-label="Đóng"><svg class="ic"><use href="#i-x"/></svg></button></header>
-    <div class="srch"><div class="sbox"><svg class="ic"><use href="#i-search"/></svg><input id="qCode" enterkeyhint="search" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Tìm mã vận đơn – VD SPXVN06391292337C" aria-label="Tìm mã vận đơn"><button class="icon" id="qClear" type="button" aria-label="Xoá" hidden><svg class="ic"><use href="#i-x"/></svg></button></div><div id="qRes"></div></div>
+    <div class="srch"><div class="sbox"><svg class="ic"><use href="#i-search"/></svg><input id="qCode" enterkeyhint="search" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Tìm mã vận đơn – VD SPXVN06391292337C" aria-label="Tìm mã vận đơn"><button class="icon" id="qClear" type="button" aria-label="Xoá" hidden><svg class="ic"><use href="#i-x"/></svg></button></div><div id="qRes"></div><button class="fold" id="btnFolder" type="button"><img src="ico/library.webp" alt=""><span><b>Mở thư mục video trên Google Drive</b><small id="folderSub"></small></span><svg class="ic"><use href="#i-ext"/></svg></button></div>
     <div class="body" id="listBody"></div>
   </div>
 </div>
@@ -1824,6 +1827,7 @@ async function askOffset(it) {
 }
 async function newSession(it) {
   const root = await folderId(cfg.folder || DEF.folder, null);
+  rememberFolder(root);
   const parent = cfg.dayFolder ? await folderId(dayName(new Date(it.meta.shown)), root) : root;
   const type = it.blob.type || 'video/mp4';
   it.name = await driveName(it, parent);
@@ -1977,7 +1981,22 @@ async function tryLog(it) {
   }
   await persist(it);
 }
-function paintSheetBtn() { const b = $('btnSheet'); if (cfg.sheetUrl) { b.href = cfg.sheetUrl; b.hidden = false; } else b.hidden = true; }
+function rememberFolder(id) { const u = 'https://drive.google.com/drive/folders/' + id; if (id && cfg.folderUrl !== u) { cfg.folderUrl = u; saveCfg(); } paintFolder(); }
+function paintFolder() {
+  const name = cfg.folder || DEF.folder;
+  $('folderSub').textContent = `Thư mục "${name}"` + (cfg.gEmail ? ' · Drive của ' + cfg.gEmail : '') + (cfg.folderUrl ? '' : ' · chưa có video nào lên Drive');
+}
+$('btnFolder').onclick = async () => {
+  if (cfg.folderUrl) { window.open(cfg.folderUrl, '_blank', 'noopener'); return; }
+  const w = window.open('about:blank', '_blank');
+  try {
+    if (!tokenOk()) await login();
+    const id = await folderId(cfg.folder || DEF.folder, null);
+    rememberFolder(id);
+    if (w) w.location.href = cfg.folderUrl; else window.open(cfg.folderUrl, '_blank', 'noopener');
+  } catch (e) { if (w) w.close(); toast('Chưa mở được thư mục Drive – đăng nhập Drive rồi thử lại'); }
+};
+function paintSheetBtn() { paintFolder(); const b = $('btnSheet'); if (cfg.sheetUrl) { b.href = cfg.sheetUrl; b.hidden = false; } else b.hidden = true; }
 
 let uploading = false;
 async function uploadQueue(force) {
@@ -2145,7 +2164,7 @@ $('btnUpAll').onclick = uploadAllNow;
 document.querySelectorAll('.ovl').forEach(o => o.addEventListener('click', e => { if (e.target === o) o.classList.remove('on'); }));
 
 /* ---------------- Cập nhật phiên bản ---------------- */
-const APP_VERSION = '3.8';
+const APP_VERSION = '3.9';
 const verNum = v => String(v).split('.').map(n => parseInt(n, 10) || 0);
 function newer(a, b) { const x = verNum(a), y = verNum(b); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let latest = null, updDismissed = '';
@@ -2207,7 +2226,7 @@ $('btnSaveSet').onclick = async () => {
   clearInterval(clockTimer); $('dlgSet').classList.remove('on');
   $('brandName').textContent = cfg.shop || 'Camera Đóng Hàng';
   if (old.clientId !== cfg.clientId) { tokenClient = null; token = ''; tokenExp = 0; try { sessionStorage.removeItem('cdh_tok'); } catch {} }
-  if (old.folder !== cfg.folder || old.clientId !== cfg.clientId) { for (const k in folderCache) delete folderCache[k]; sheetId = ''; cfg.sheetUrl = ''; saveCfg(); paintSheetBtn(); }
+  if (old.folder !== cfg.folder || old.clientId !== cfg.clientId) { for (const k in folderCache) delete folderCache[k]; sheetId = ''; cfg.sheetUrl = ''; cfg.folderUrl = ''; saveCfg(); paintSheetBtn(); }
   if (old.gps !== cfg.gps) startGeo();
   if (old.addrFixed !== cfg.addrFixed || old.addr !== cfg.addr) { lastAddrAt = 0; addr = ''; lookupAddr(); }
   if (old.res !== cfg.res && stream && !recording) { try { await startCam(); } catch {} }

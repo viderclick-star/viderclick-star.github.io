@@ -1,5 +1,5 @@
 {
-  "version": "3.8",
+  "version": "3.9",
   "date": "2026-12-13",
-  "notes": "Logo mới của app trên thanh trên cùng, màn hình mở app và biểu tượng web; nền màn hình khởi động màu đen."
+  "notes": "Thêm nút Mở thư mục video trên Google Drive trong Đã lưu, kèm tên tài khoản Gmail đang lưu video."
 }
