@@ -9,7 +9,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Camera Đóng Hàng</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
 :root{--bg:#0b0b0c;--panel:#16171a;--line:#2a2c31;--ink:#f3f3f4;--mute:#9a9ca3;--acc:#ee4d2d;--ok:#22c55e;--warn:#f59e0b;--err:#ef4444;--yel:#ffc400}
@@ -197,7 +198,9 @@ html,body{font-family:-apple-system,"SF Pro Text","SF Pro Display",system-ui,"Se
 .stage{border-radius:22px;margin:0 6px;box-shadow:0 0 0 .5px rgba(255,255,255,.08)}
 .rec .stage::after{border-radius:22px}
 #cover{background:radial-gradient(120% 80% at 50% 20%,#0b2a55 0%,#050a14 55%,#000 100%)}
-#cover .hero{width:96px;height:96px;margin:0 auto 18px}
+#cover .hero{width:112px;height:112px;margin:0 auto 20px}
+.ti.lg{border-radius:0;filter:drop-shadow(0 10px 24px rgba(10,100,255,.45))}
+.logo .ti.lg{filter:drop-shadow(0 2px 6px rgba(10,100,255,.4))}
 #cover h1{font-size:30px;font-weight:800;letter-spacing:-.03em}
 #cover p{color:#aeaeb2;font-size:15px}
 .btn{border-radius:999px;background:var(--acc);font-weight:600;letter-spacing:-.01em;box-shadow:0 6px 18px rgba(10,132,255,.28)}
@@ -303,7 +306,7 @@ details{background:var(--fill2);border:0;border-radius:12px}
 </svg>
 <div id="app">
   <header class="top">
-    <div class="brand"><span class="logo"><img class="ti" src="ico/record.webp" alt=""></span><span id="brandName">Camera Đóng Hàng</span></div>
+    <div class="brand"><span class="logo"><img class="ti lg" src="ico/logo.webp" alt="Camera Đóng Hàng"></span><span id="brandName">Camera Đóng Hàng</span></div>
     <button id="chipTime" class="chip warn" type="button"><svg class="ic"><use href="#i-clock"/></svg><b id="timeTxt" style="font-weight:inherit">…</b></button>
     <button id="chipGps" class="chip" type="button"><img class="ci" src="ico/track.webp" alt=""><b id="gpsTxt" style="font-weight:inherit">GPS</b></button>
     <button id="chipDrive" class="chip" type="button"><img class="ci" src="ico/sync.webp" alt=""><b id="driveTxt" style="font-weight:inherit">Drive</b></button>
@@ -327,7 +330,7 @@ details{background:var(--fill2);border:0;border-radius:12px}
     <div id="upCard" aria-live="polite"><div class="uc1"><img id="ucIco" src="ico/ship.webp" alt=""><b id="ucTitle"></b><span id="ucPct"></span></div><div class="ucbar"><i id="ucBar"></i></div><div id="ucSub"></div></div>
     <div id="cover">
       <div>
-        <div class="hero"><img class="ti" src="ico/record.webp" alt=""></div>
+        <div class="hero"><img class="ti lg" src="ico/logo.webp" alt="Camera Đóng Hàng"></div>
         <h1>Camera Đóng Hàng</h1>
         <p>Quay video đóng gói có ngày giờ, định vị, mã vận đơn và tên shop in trên hình. Video được lưu thẳng vào Google Drive.</p>
         <button class="btn" id="btnStart" type="button"><svg class="ic"><use href="#i-cam"/></svg><span id="startTxt">Bật camera</span></button>
@@ -2142,7 +2145,7 @@ $('btnUpAll').onclick = uploadAllNow;
 document.querySelectorAll('.ovl').forEach(o => o.addEventListener('click', e => { if (e.target === o) o.classList.remove('on'); }));
 
 /* ---------------- Cập nhật phiên bản ---------------- */
-const APP_VERSION = '3.7';
+const APP_VERSION = '3.8';
 const verNum = v => String(v).split('.').map(n => parseInt(n, 10) || 0);
 function newer(a, b) { const x = verNum(a), y = verNum(b); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let latest = null, updDismissed = '';
