@@ -1,5 +1,5 @@
 {
-  "version": "3.9",
+  "version": "4.0",
   "date": "2026-12-13",
-  "notes": "Thêm nút Mở thư mục video trên Google Drive trong Đã lưu, kèm tên tài khoản Gmail đang lưu video."
+  "notes": "Sửa lỗi: xoá video đang tải lên giờ dừng tải hẳn; mở Cài đặt hoặc Đã lưu khi đang đếm ngược sẽ huỷ tự quay."
 }

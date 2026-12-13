@@ -1662,7 +1662,7 @@ const DB = {
   all() { return this.run('readonly', s => s.getAll()).catch(() => []); }
 };
 let items = [];
-const persist = it => { const {progress, ...rest} = it; return DB.put(rest); };
+const persist = it => { if (it.deleted) return Promise.resolve(); const {progress, ...rest} = it; return DB.put(rest); };
 
 function safeName(s) { return String(s).replace(/[^A-Z0-9_-]/gi, '').slice(0, 40); }
 async function saveVideo(blob, meta, dur) {
@@ -1807,6 +1807,7 @@ const kickNet = () => { if (netWake) { const f = netWake; netWake = null; f(); }
 addEventListener('online', kickNet);
 try { navigator.connection && navigator.connection.addEventListener('change', () => { kickNet(); uploadQueue(false); }); } catch {}
 async function pauseFor(it, tries) {
+  if (it.deleted) throw Object.assign(new Error('Đã xoá'), {gone: true});
   it.status = 'pause'; it.err = onWifiRule() ? 'Đang dùng 4G – chờ Wi-Fi' : !navigator.onLine ? 'Mất mạng – sẽ tải tiếp khi có mạng' : 'Mạng chập chờn – đang thử lại';
   renderList(); upPaint(it); persist(it);
   // Đợi sự kiện có mạng, hoặc thử lại sau tối đa 20 giây
@@ -1853,6 +1854,7 @@ async function uploadItem(it) {
   if (!it.sess) { await newSession(it); off = 0; }
   upBegin(it, off);
   for (let fails = 0; off < size;) {
+    if (it.deleted) throw Object.assign(new Error('Đã xoá'), {gone: true});
     if (!netReady()) { const q = await askOffset(it); if (q.done) return q.done; if (q.expired) { it.sess = ''; return uploadItem(it); } off = q.off; upBegin(it, off); continue; }
     const end = Math.min(size, off + CHUNK);
     let x;
@@ -2022,6 +2024,7 @@ async function uploadQueue(force) {
         await persist(it);
         upDone(it);
       } catch (e) {
+        if (e.gone || it.deleted) { upIdle(); continue; }
         if (e.login) { items.filter(i => i.blob && i.status !== 'done' && !i.sess).forEach(i => i.status = 'login'); if (!it.sess) continue; }
         it.status = 'err'; it.err = e.message; await persist(it); upIdle();
       }
@@ -2155,16 +2158,17 @@ $('listBody').addEventListener('click', async e => {
   }
   if (a === 'rm') {
     if (b.dataset.sure !== '1' && it.status !== 'done') { b.dataset.sure = '1'; b.textContent = 'Bấm lần nữa để xoá'; return; }
-    items = items.filter(i => i !== it); await DB.del(it.id); renderList();
+    it.deleted = true; items = items.filter(i => i !== it); await DB.del(it.id); kickNet(); renderList(); driveChip();
+    if (it.status === 'up' || it.status === 'pause') { upIdle(); toast('Đã xoá và dừng tải lên'); }
   }
 });
-$('btnList').onclick = () => { $('dlgList').classList.add('on'); renderList(); };
+$('btnList').onclick = () => { cancelCountdown(cd ? 'Đã huỷ đếm ngược' : ''); $('dlgList').classList.add('on'); renderList(); };
 $('btnCloseList').onclick = () => $('dlgList').classList.remove('on');
 $('btnUpAll').onclick = uploadAllNow;
 document.querySelectorAll('.ovl').forEach(o => o.addEventListener('click', e => { if (e.target === o) o.classList.remove('on'); }));
 
 /* ---------------- Cập nhật phiên bản ---------------- */
-const APP_VERSION = '3.9';
+const APP_VERSION = '4.0';
 const verNum = v => String(v).split('.').map(n => parseInt(n, 10) || 0);
 function newer(a, b) { const x = verNum(a), y = verNum(b); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 let latest = null, updDismissed = '';
@@ -2216,7 +2220,7 @@ function openSettings() {
 }
 $('btnSync').onclick = async () => { $('syncInfo').textContent = 'Đang đối chiếu…'; await syncTime(true); };
 $('chipTime').onclick = async () => { const ok = await syncTime(true); if (ok) toast('Giờ chuẩn ✓ ' + (Math.abs(sync.dev) < 2000 ? '– đồng hồ điện thoại đúng giờ' : '– đồng hồ điện thoại ' + fmtDev(sync.dev)), 3500); };
-$('btnSettings').onclick = openSettings;
+$('btnSettings').onclick = () => { cancelCountdown(cd ? 'Đã huỷ đếm ngược' : ''); openSettings(); };
 $('btnSaveSet').onclick = async () => {
   const old = {...cfg};
   for (const [id, k] of Object.entries(F)) { const el = $(id); cfg[k] = el.type === 'checkbox' ? el.checked : el.value.trim(); }
